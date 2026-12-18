@@ -1045,6 +1045,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadPublicDataJsonIfStatic();
   }
 
+  if (!window.KP9_SERVER_MODE && getUnifiedSession()) {
+    if (!isUserPortalMode() && window.KP9_VAULT?.restoreSessionKey) {
+      const restored = await window.KP9_VAULT.restoreSessionKey();
+      if (restored) {
+        await loadSensitiveVaultFromStorage();
+      }
+    } else if (isUserPortalMode() && typeof restoreUserActiveProfileFromSession === 'function') {
+      await restoreUserActiveProfileFromSession();
+    }
+  }
+
   checkExistingSession();
   applyInitialTabFromQuery();
   renderKpDocsView();
@@ -1425,6 +1436,9 @@ function isSensitiveStorageLocked() {
 }
 
 function clearSensitiveMemoryOnLock() {
+  try {
+    sessionStorage.removeItem('KP9_USER_ACTIVE_PROFILE_SS');
+  } catch (e) {}
   if (typeof window !== 'undefined' && window.KP9_VAULT) {
     window.KP9_VAULT.lock();
   }
@@ -1967,29 +1981,6 @@ function initIdleSessionWatcher() {
   ['click', 'keydown', 'mousemove', 'scroll', 'touchstart'].forEach(ev => {
     window.addEventListener(ev, bump, { passive: true });
   });
-  setInterval(() => {
-    const appEl = document.getElementById('app-screen');
-    if (!appEl || appEl.style.display === 'none') return;
-    const activeSess = getUnifiedSession();
-    if (activeSess && activeSess.remember === true) return;
-    if (Date.now() - lastUserActivityTs >= ADMIN_IDLE_TIMEOUT_MS) {
-      appendSecurityAuditLog(
-        'IDLE_TIMEOUT',
-        `Tự động đăng xuất ${isUserPortalMode() ? 'USER' : 'ADMIN'} do không hoạt động 30 phút`
-      );
-      if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && window.KP9_API?.logout) {
-        window.KP9_API.logout().catch(() => {});
-      }
-      clearUnifiedSession();
-      clearSensitiveMemoryOnLock();
-      appEl.style.display = 'none';
-      const loginEl = document.getElementById('login-screen');
-      if (loginEl) loginEl.style.display = 'flex';
-      const pwEl = document.getElementById('login-password');
-      if (pwEl) pwEl.value = '';
-      showToast('Phiên làm việc đã tự động đăng xuất do không thao tác trong 30 phút.', 'warning');
-    }
-  }, 30000);
 }
 
 function getAuthCredsStore() {
@@ -13575,8 +13566,30 @@ async function loadEncryptedUserSelfProfileOnLogin(accountId, password) {
   if (!decrypted || typeof decrypted !== 'object') return false;
   doanMembers = decrypted.doanMember ? [normalizeLoadedDoanMember(decrypted.doanMember)] : [];
   hoiMembers = decrypted.hoiMember ? [normalizeLoadedHoiMember(decrypted.hoiMember)] : [];
+  try {
+    sessionStorage.setItem('KP9_USER_ACTIVE_PROFILE_SS', JSON.stringify({
+      doanMember: decrypted.doanMember || null,
+      hoiMember: decrypted.hoiMember || null
+    }));
+  } catch (e) {}
   await restorePersistedMemberAvatars();
   return true;
+}
+
+async function restoreUserActiveProfileFromSession() {
+  if (!isUserPortalMode() || window.KP9_SERVER_MODE) return false;
+  try {
+    const raw = sessionStorage.getItem('KP9_USER_ACTIVE_PROFILE_SS');
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return false;
+    doanMembers = parsed.doanMember ? [normalizeLoadedDoanMember(parsed.doanMember)] : [];
+    hoiMembers = parsed.hoiMember ? [normalizeLoadedHoiMember(parsed.hoiMember)] : [];
+    await restorePersistedMemberAvatars();
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 
 function syncUserAuthIndexToLocalStorage(list) {

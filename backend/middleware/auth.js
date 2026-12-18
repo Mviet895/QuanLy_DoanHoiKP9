@@ -3,7 +3,7 @@
 const { db } = require('../db');
 
 const SESSION_COOKIE_NAME = 'kp9_sid';
-const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+const IDLE_TIMEOUT_MS = 7 * 24 * 60 * 60 * 1000;
 
 function noStoreHeaders(req, res, next) {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');

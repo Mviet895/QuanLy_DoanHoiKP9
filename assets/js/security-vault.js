@@ -3,6 +3,7 @@
 
   const ENC_PREFIX = 'ENC_V1:';
   const VAULT_SALT_STORAGE_KEY = 'KP9_VAULT_SALT_V1';
+  const VAULT_SESSION_JWK_KEY = 'KP9_VAULT_SESSION_JWK_V1';
   const PBKDF2_ITERATIONS = 100000;
 
   let activeCryptoKey = null;
@@ -64,7 +65,7 @@
     }
   }
 
-  async function deriveAesKeyFromPassword(password, saltBytes) {
+  async function deriveAesKeyFromPassword(password, saltBytes, extractable = true) {
     if (!isAvailable()) return null;
     const rawPass = String(password || '');
     if (!rawPass) return null;
@@ -87,9 +88,38 @@
       },
       baseKey,
       { name: 'AES-GCM', length: 256 },
-      false,
+      Boolean(extractable),
       ['encrypt', 'decrypt']
     );
+  }
+
+  async function saveSessionKeyJwk(key) {
+    if (!isAvailable() || !key) return;
+    try {
+      const jwk = await global.crypto.subtle.exportKey('jwk', key);
+      global.sessionStorage.setItem(VAULT_SESSION_JWK_KEY, JSON.stringify(jwk));
+    } catch (e) {}
+  }
+
+  async function restoreSessionKey() {
+    if (!isAvailable()) return false;
+    if (activeCryptoKey) return true;
+    try {
+      const raw = global.sessionStorage.getItem(VAULT_SESSION_JWK_KEY);
+      if (!raw) return false;
+      const jwk = JSON.parse(raw);
+      activeCryptoKey = await global.crypto.subtle.importKey(
+        'jwk',
+        jwk,
+        { name: 'AES-GCM', length: 256 },
+        true,
+        ['encrypt', 'decrypt']
+      );
+      return Boolean(activeCryptoKey);
+    } catch (e) {
+      activeCryptoKey = null;
+      return false;
+    }
   }
 
   async function unlockWithPassword(password) {
@@ -99,7 +129,10 @@
     }
     try {
       const salt = getOrCreateSaltBytes(false);
-      activeCryptoKey = await deriveAesKeyFromPassword(password, salt);
+      activeCryptoKey = await deriveAesKeyFromPassword(password, salt, true);
+      if (activeCryptoKey) {
+        await saveSessionKeyJwk(activeCryptoKey);
+      }
       return Boolean(activeCryptoKey);
     } catch (e) {
       activeCryptoKey = null;
@@ -109,6 +142,9 @@
 
   function lock() {
     activeCryptoKey = null;
+    try {
+      global.sessionStorage.removeItem(VAULT_SESSION_JWK_KEY);
+    } catch (e) {}
   }
 
   async function encryptStringWithKey(cryptoKey, plaintext) {
@@ -222,6 +258,7 @@
       }
 
       activeCryptoKey = newKey;
+      await saveSessionKeyJwk(newKey);
       return true;
     } catch (e) {
       return false;
@@ -268,6 +305,7 @@
     isUnlocked,
     isEncryptedPayload,
     unlockWithPassword,
+    restoreSessionKey,
     lock,
     encryptJson,
     tryDecryptStorageValue,
