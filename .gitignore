@@ -1,0 +1,13 @@
+# Dữ liệu nhạy cảm & cấu hình máy chủ (KHÔNG BAO GIỜ đưa lên Git)
+database/
+backend/node_modules/
+backend/.env
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.key
+*.log
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db

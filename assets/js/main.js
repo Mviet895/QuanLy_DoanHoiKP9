@@ -625,7 +625,12 @@ async function restorePersistedMemberAvatars() {
     let hydrated = false;
     const migratedDataUrlMap = new Map();
 
-    const allMembers = [...doanMembers, ...hoiMembers];
+    const allMembers = [
+      ...doanMembers,
+      ...hoiMembers,
+      ...(Array.isArray(publicDoanCadresCache) ? publicDoanCadresCache : []),
+      ...(Array.isArray(publicHoiCadresCache) ? publicHoiCadresCache : [])
+    ];
     for (const m of allMembers) {
       const av = String(m?.avatar || '').trim();
       if (!av) continue;
@@ -973,7 +978,16 @@ document.addEventListener('DOMContentLoaded', async () => {
           return;
         }
         if (aboutCadresSection) aboutCadresSection.style.display = '';
-        if (!window.KP9_SERVER_MODE) loadDataFromStorage();
+        if (!window.KP9_SERVER_MODE) {
+          loadDataFromStorage();
+          if (doanMembers.length === 0 && hoiMembers.length === 0) {
+            const pubSaved = readJsonLocalStorageSafe(PUBLIC_CADRES_STORAGE_KEY, null);
+            if (pubSaved && typeof pubSaved === 'object') {
+              if (Array.isArray(pubSaved.doan)) doanMembers = pubSaved.doan;
+              if (Array.isArray(pubSaved.hoi)) hoiMembers = pubSaved.hoi;
+            }
+          }
+        }
         renderDoanCadresBoard('about-doan-cadres-host', { readOnly: true, includeMembers: true, hidePhone: true });
         renderHoiCadresBoard('about-hoi-cadres-host', { readOnly: true, includeMembers: true, hidePhone: true });
         await restorePersistedMemberAvatars();
@@ -1200,9 +1214,45 @@ function normalizePoliticalTheory(val) {
 
 let userAccountsMemoryCache = null;
 let vaultPersistChain = Promise.resolve();
+const PUBLIC_CADRES_STORAGE_KEY = 'KP9_PUBLIC_CADRES_V1';
 let publicDoanCadresCache = [];
 let publicHoiCadresCache = [];
 let staticPublicDataLoaded = false;
+
+function syncPublicCadresToLocalStorage() {
+  if (typeof window === 'undefined' || window.KP9_SERVER_MODE || isUserPortalMode()) return;
+  try {
+    const pick = (m, defAv) => ({
+      id: String(m.id || ''),
+      personKey: String(m.personKey || ''),
+      code: String(m.code || ''),
+      name: String(m.name || ''),
+      role: String(m.role || ''),
+      activityStatus: String(m.activityStatus || 'Đang sinh hoạt'),
+      avatar: String(m.avatar || '').startsWith(IDB_AVATAR_PREFIX)
+        ? m.avatar
+        : (sanitizeSafeUrl(m.avatar, true) || defAv)
+    });
+    const payload = {
+      doan: (Array.isArray(doanMembers) ? doanMembers : []).map((m) => pick(m, 'assets/images/DoanVien.png')),
+      hoi: (Array.isArray(hoiMembers) ? hoiMembers : []).map((m) => pick(m, 'assets/images/HoiVien.png'))
+    };
+    localStorage.setItem(PUBLIC_CADRES_STORAGE_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function hydratePublicCadresFromLocalStorageIfNeeded() {
+  if (!isUserPortalMode() || window.KP9_SERVER_MODE) return;
+  if (publicDoanCadresCache.length > 0 || publicHoiCadresCache.length > 0) return;
+  const saved = readJsonLocalStorageSafe(PUBLIC_CADRES_STORAGE_KEY, null);
+  if (saved && typeof saved === 'object') {
+    if (Array.isArray(saved.doan)) publicDoanCadresCache = saved.doan;
+    if (Array.isArray(saved.hoi)) publicHoiCadresCache = saved.hoi;
+    if (publicDoanCadresCache.length > 0 || publicHoiCadresCache.length > 0) {
+      staticPublicDataLoaded = true;
+    }
+  }
+}
 const pendingServerRawPasswords = new Map();
 let serverRosterSyncTimer = null;
 let serverAccountsSyncTimer = null;
@@ -1511,6 +1561,7 @@ async function loadSensitiveVaultFromStorage() {
   if (shouldMigrateEncryption || window.KP9_VAULT.isUnlocked()) {
     await enqueueVaultPersist();
   }
+  syncPublicCadresToLocalStorage();
   return true;
 }
 
@@ -1519,6 +1570,8 @@ function loadDataFromStorage() {
     loadSongsFromStorage();
     return;
   }
+
+  hydratePublicCadresFromLocalStorageIfNeeded();
 
   try {
     const savedDoan = localStorage.getItem('QLDV_DOAN_MEMBERS_V4')
@@ -1579,6 +1632,7 @@ function saveDataToStorage() {
 
   if (!isUserPortalMode()) {
     syncMemberUserAccountsWithRoster({ silent: true });
+    syncPublicCadresToLocalStorage();
   }
 
   if (window.KP9_VAULT && window.KP9_VAULT.isUnlocked()) {
@@ -10889,7 +10943,16 @@ function handleBackupFileSelect(inputEl) {
   reader.readAsText(file, 'utf-8');
 }
 
-function buildPublicCadreSummary(m, defaultAvatar) {
+async function buildPublicCadreSummaryWithAvatar(m, defaultAvatar) {
+  let avatar = sanitizeSafeUrl(m.avatar, true);
+  if (!avatar && String(m.avatar || '').startsWith(IDB_AVATAR_PREFIX)) {
+    try {
+      const rec = await getAvatarRecordFromDb(m.avatar);
+      if (rec && rec.blob) {
+        avatar = await blobToDataUrl(rec.blob);
+      }
+    } catch (e) {}
+  }
   return {
     id: String(m.id || ''),
     personKey: String(m.personKey || ''),
@@ -10897,15 +10960,26 @@ function buildPublicCadreSummary(m, defaultAvatar) {
     name: String(m.name || ''),
     role: String(m.role || ''),
     activityStatus: String(m.activityStatus || 'Đang sinh hoạt'),
-    avatar: sanitizeSafeUrl(m.avatar, true) || defaultAvatar
+    avatar: avatar || defaultAvatar
   };
 }
 
-function buildPublicDataJsonPayload() {
+async function buildPublicDataJsonPayload() {
   const cleanSongs = songsList.map((s) => ({
     ...s,
     mp3Url: (s.mp3Url && !s.mp3Url.startsWith('blob:') && !s.mp3Url.startsWith('data:')) ? s.mp3Url : ''
   }));
+
+  const publicDoanCadres = await Promise.all(
+    (Array.isArray(doanMembers) ? doanMembers : []).map((m) =>
+      buildPublicCadreSummaryWithAvatar(m, 'assets/images/DoanVien.png')
+    )
+  );
+  const publicHoiCadres = await Promise.all(
+    (Array.isArray(hoiMembers) ? hoiMembers : []).map((m) =>
+      buildPublicCadreSummaryWithAvatar(m, 'assets/images/HoiVien.png')
+    )
+  );
 
   return {
     type: 'KP9_PUBLIC_DATA',
@@ -10917,12 +10991,8 @@ function buildPublicDataJsonPayload() {
     cadreTerm: readCadreTermInfo(),
     socialPosts: readGreenSocialPosts(),
     socialProfile: readGreenSocialProfile(),
-    publicDoanCadres: (Array.isArray(doanMembers) ? doanMembers : []).map((m) =>
-      buildPublicCadreSummary(m, 'assets/images/DoanVien.png')
-    ),
-    publicHoiCadres: (Array.isArray(hoiMembers) ? hoiMembers : []).map((m) =>
-      buildPublicCadreSummary(m, 'assets/images/HoiVien.png')
-    )
+    publicDoanCadres,
+    publicHoiCadres
   };
 }
 
@@ -11009,9 +11079,9 @@ async function loadPublicDataJsonIfStatic() {
   }
 }
 
-function exportPublicDataJson() {
+async function exportPublicDataJson() {
   if (isUserPortalMode()) return;
-  const payload = buildPublicDataJsonPayload();
+  const payload = await buildPublicDataJsonPayload();
   const jsonText = JSON.stringify(payload, null, 2);
   const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);

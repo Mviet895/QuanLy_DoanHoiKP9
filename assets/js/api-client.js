@@ -48,6 +48,11 @@
         global.KP9_SERVER_MODE = false;
         return false;
       }
+      const ctype = String(res.headers.get('content-type') || '').toLowerCase();
+      if (!ctype.includes('application/json')) {
+        global.KP9_SERVER_MODE = false;
+        return false;
+      }
       const data = await res.json();
       const active = Boolean(data && data.ok && data.mode === 'server');
       global.KP9_SERVER_MODE = active;
