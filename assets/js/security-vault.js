@@ -228,6 +228,39 @@
     }
   }
 
+  async function encryptJsonWithPassword(password, value) {
+    if (!isAvailable() || !password) return null;
+    try {
+      const salt = new Uint8Array(16);
+      global.crypto.getRandomValues(salt);
+      const key = await deriveAesKeyFromPassword(password, salt);
+      if (!key) return null;
+      const encPayload = await encryptStringWithKey(key, JSON.stringify(value));
+      if (!encPayload) return null;
+      return `ENC_U1:${bytesToBase64(salt)}:${encPayload}`;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function decryptJsonWithPassword(password, payload) {
+    if (!isAvailable() || !password || typeof payload !== 'string' || !payload.startsWith('ENC_U1:')) {
+      return null;
+    }
+    try {
+      const parts = payload.split(':');
+      if (parts.length < 3) return null;
+      const salt = base64ToBytes(parts[1]);
+      const innerPayload = parts.slice(2).join(':');
+      const key = await deriveAesKeyFromPassword(password, salt);
+      if (!key) return null;
+      const plainJson = await decryptStringWithKey(key, innerPayload);
+      return JSON.parse(plainJson);
+    } catch (e) {
+      return null;
+    }
+  }
+
   global.KP9_VAULT = Object.freeze({
     ENC_PREFIX,
     VAULT_SALT_STORAGE_KEY,
@@ -238,6 +271,8 @@
     lock,
     encryptJson,
     tryDecryptStorageValue,
-    rekeyVault
+    rekeyVault,
+    encryptJsonWithPassword,
+    decryptJsonWithPassword
   });
 })(window);

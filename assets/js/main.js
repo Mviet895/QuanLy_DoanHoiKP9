@@ -1504,6 +1504,7 @@ async function loadSensitiveVaultFromStorage() {
     syncMemberUserAccountsWithRoster({ silent: true });
     if (Array.isArray(userAccountsMemoryCache)) {
       syncUserAuthIndexToLocalStorage(userAccountsMemoryCache);
+      await syncKnownDefaultUserSelfProfiles();
     }
   }
   await restorePersistedMemberAvatars();
@@ -2190,6 +2191,8 @@ function initAuthEvents() {
         } else if (!isUserPortalMode() && window.KP9_VAULT) {
           await window.KP9_VAULT.unlockWithPassword(password);
           await loadSensitiveVaultFromStorage();
+        } else if (isUserPortalMode() && typeof loadEncryptedUserSelfProfileOnLogin === 'function') {
+          await loadEncryptedUserSelfProfileOnLogin(matched.accountId, password);
         }
 
         const pwInput = document.getElementById('login-password');
@@ -13287,8 +13290,63 @@ function initGreenSocialModals() {
 // ==========================================================================
 const USER_ACCOUNTS_STORAGE_KEY = 'QLDV_USER_ACCOUNTS_V1';
 const USER_AUTH_INDEX_KEY = 'KP9_USER_AUTH_INDEX_V1';
+const USER_SELF_PROFILES_KEY = 'KP9_USER_SELF_PROFILES_V1';
 // Chỉ giữ mật khẩu vừa tạo/cấp lại tạm thời trong RAM phiên ADMIN hiện tại (không lưu plaintext vào localStorage)
 const oneTimeVisibleUserPasswords = new Map();
+
+async function saveEncryptedUserSelfProfile(account, rawPassword) {
+  if (typeof window === 'undefined' || window.KP9_SERVER_MODE || !account || !rawPassword || !window.KP9_VAULT?.encryptJsonWithPassword) {
+    return false;
+  }
+  const pKey = String(account.personKey || '').trim();
+  const cccd = String(account.cccd || '').trim();
+  const doanMember = (Array.isArray(doanMembers) ? doanMembers : []).find(
+    (m) => (pKey && m.personKey === pKey) || (cccd && m.cccd === cccd)
+  ) || null;
+  const hoiMember = (Array.isArray(hoiMembers) ? hoiMembers : []).find(
+    (m) => (pKey && m.personKey === pKey) || (cccd && m.cccd === cccd)
+  ) || null;
+  if (!doanMember && !hoiMember) return false;
+
+  const encrypted = await window.KP9_VAULT.encryptJsonWithPassword(rawPassword, { doanMember, hoiMember });
+  if (!encrypted) return false;
+  const mapObj = readJsonLocalStorageSafe(USER_SELF_PROFILES_KEY, {}) || {};
+  mapObj[account.id] = encrypted;
+  try {
+    localStorage.setItem(USER_SELF_PROFILES_KEY, JSON.stringify(mapObj));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function syncKnownDefaultUserSelfProfiles() {
+  if (isUserPortalMode() || window.KP9_SERVER_MODE || !Array.isArray(userAccountsMemoryCache)) return;
+  for (const acc of userAccountsMemoryCache) {
+    if (!acc || (!acc.personKey && !acc.cccd)) continue;
+    const knownPw = oneTimeVisibleUserPasswords.get(acc.id)
+      || (acc.passwordHash === KP9_CONFIG.defaultPasswordHash ? 'Kp9@123' : '')
+      || (acc.passwordHash === USER_AUTH_CONFIG.passwordHash ? 'Kp9@2026' : '');
+    if (knownPw) {
+      await saveEncryptedUserSelfProfile(acc, knownPw);
+    }
+  }
+}
+
+async function loadEncryptedUserSelfProfileOnLogin(accountId, password) {
+  if (!isUserPortalMode() || window.KP9_SERVER_MODE || !accountId || !password || !window.KP9_VAULT?.decryptJsonWithPassword) {
+    return false;
+  }
+  const mapObj = readJsonLocalStorageSafe(USER_SELF_PROFILES_KEY, null);
+  const enc = mapObj && typeof mapObj === 'object' ? mapObj[accountId] : null;
+  if (!enc) return false;
+  const decrypted = await window.KP9_VAULT.decryptJsonWithPassword(password, enc);
+  if (!decrypted || typeof decrypted !== 'object') return false;
+  doanMembers = decrypted.doanMember ? [normalizeLoadedDoanMember(decrypted.doanMember)] : [];
+  hoiMembers = decrypted.hoiMember ? [normalizeLoadedHoiMember(decrypted.hoiMember)] : [];
+  await restorePersistedMemberAvatars();
+  return true;
+}
 
 function syncUserAuthIndexToLocalStorage(list) {
   if (typeof window === 'undefined' || window.KP9_SERVER_MODE) return;
@@ -13298,6 +13356,7 @@ function syncUserAuthIndexToLocalStorage(list) {
       .filter(Boolean)
       .map((acc) => ({
         id: acc.id,
+        personKey: acc.personKey,
         memberCodes: acc.memberCodes,
         fullName: acc.fullName,
         roleSummary: acc.roleSummary,
@@ -14397,6 +14456,7 @@ async function handleUserAccountRecoverSubmit(event) {
     if (issuedRawPassword) {
       oneTimeVisibleUserPasswords.set(current.id, issuedRawPassword);
       pendingServerRawPasswords.set(current.id, issuedRawPassword);
+      await saveEncryptedUserSelfProfile(accounts[idx], issuedRawPassword);
     }
     saveUserAccountsList(accounts);
   }
@@ -14540,7 +14600,11 @@ async function openUserPersonalProfileModal() {
   if (noteEl) {
     noteEl.innerHTML = primary
       ? `Username đăng nhập: <code>${escapeHtml(account?.username || sess.username)}</code> • Dữ liệu đồng bộ từ hồ sơ lưu trữ nội bộ.`
-      : `Username đăng nhập: <code>${escapeHtml(account?.username || sess.username)}</code> • Tài khoản độc lập chưa liên kết hồ sơ Đoàn viên / Hội viên chi tiết.`;
+      : `Username đăng nhập: <code>${escapeHtml(account?.username || sess.username)}</code> • ${
+          window.KP9_SERVER_MODE
+            ? 'Tài khoản độc lập chưa liên kết hồ sơ Đoàn viên / Hội viên chi tiết.'
+            : 'Hồ sơ chi tiết (CCCD, SĐT, ngày sinh...) đang được mã hóa riêng bên ADMIN; để xem đầy đủ hãy dùng chế độ Server hoặc ADMIN bấm Khôi phục (🔑) lại 1 lần trên trình duyệt này.'
+        }`;
   }
 
   const gridEl = document.getElementById('uprof-details-grid');
@@ -14838,6 +14902,7 @@ async function handleUserSelfUpdatePassword(event) {
       updatedAt: new Date().toISOString()
     };
     saveUserAccountsList(accounts);
+    await saveEncryptedUserSelfProfile(accounts[idx], newP);
   }
   const existingPrefill = getRememberedLoginPrefill();
   if (existingPrefill) {
