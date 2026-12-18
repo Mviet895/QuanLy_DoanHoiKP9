@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://maps.google.com https://www.google.com; connect-src 'self' blob: data: https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="description" content="Cổng thông tin Đoàn viên – Hội viên Chi đoàn Khu phố 9 và Chi hội LHTN Việt Nam Khu phố 9 — Phường Phú Thọ, TP. Hồ Chí Minh." />
+  <base href="../" />
+  <title>Cổng Đoàn viên – Hội viên | Chi đoàn &amp; Chi hội Khu phố 9</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="assets/css/reset.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body data-portal-mode="user">
+
+  <!-- ========================================================================
+       1. GIAO DIỆN ĐĂNG NHẬP CỔNG ĐOÀN VIÊN – HỘI VIÊN (USER)
+       ======================================================================== -->
+  <section id="login-screen" class="login-wrapper">
+    <div class="login-container">
+      <!-- Phần màu xanh dương: Giới thiệu Tổ chức Đoàn & Hội -->
+      <div class="login-showcase">
+        <div>
+          <div class="showcase-badges">
+            <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'"
+              alt="Huy hiệu Đoàn" />
+            <img src="assets/images/HoiLHTN.png" alt="Huy hiệu Hội LHTN" />
+          </div>
+          <div class="showcase-title-box">
+            <h1>Chi Đoàn &amp; Chi Hội Khu Phố 9 — Phường Phú Thọ</h1>
+          </div>
+          <div class="org-intro-list">
+            <div class="org-intro-item">
+              <strong>Đoàn TNCS Hồ Chí Minh</strong>
+              - Là tổ chức chính trị - xã hội của thanh niên Việt Nam do Đảng Cộng sản Việt Nam và Chủ tịch Hồ Chí Minh
+              sáng lập, lãnh đạo và rèn luyện; là đội dự bị tin cậy của Đảng và trường học xã hội chủ nghĩa của thanh niên.
+              <br />
+              - Ngày thành lập: <strong>26/03/1931</strong>.
+            </div>
+            <div class="org-intro-item hoi-border">
+              <strong>Hội Liên hiệp Thanh niên Việt Nam</strong>
+              - Là tổ chức xã hội rộng rãi của thanh niên Việt Nam yêu nước theo tư tưởng Hồ Chí Minh và lý tưởng của
+              Đảng Cộng sản Việt Nam, hoạt động dưới vai trò nòng cốt chính trị của Đoàn TNCS Hồ Chí Minh.
+              <br />
+              - Ngày truyền thống: <strong>15/10/1956</strong>.
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-characters">
+          <div class="character-card">
+            <img src="assets/images/DoanVien.png" alt="Đoàn viên" />
+            <span>Đoàn viên Chi đoàn KP9</span>
+          </div>
+          <div class="character-card">
+            <img src="assets/images/HoiVien.png" alt="Hội viên" />
+            <span>Hội viên Chi hội KP9</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phần màu trắng: Form Đăng nhập USER (không có điền nhanh) -->
+      <div class="login-form-area">
+        <div class="login-badge-top">🔒 Quản lý Nội bộ Chi đoàn &amp; Chi hội Khu phố 9</div>
+        <h2>Đăng nhập Hệ thống Khu phố 9</h2>
+        <p class="login-subtitle">
+          Cổng thông tin tra cứu Công văn, Lịch hoạt động, Bài hát, Sơ đồ Cán bộ và Bảng tin hoạt động Chi đoàn – Chi hội Khu phố 9, Phường Phú Thọ.
+        </p>
+
+        <div id="login-error-msg" class="login-error"></div>
+
+        <form id="login-form" autocomplete="off">
+          <div class="form-group">
+            <label class="form-label" for="login-username">Tên tài khoản <span class="req">*</span></label>
+            <input type="text" id="login-username" class="form-control" placeholder="Nhập tên tài khoản..." required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Mật khẩu <span class="req">*</span></label>
+            <div class="input-with-icon">
+              <input type="password" id="login-password" class="form-control" placeholder="Nhập mật khẩu..." autocomplete="current-password" required />
+              <button type="button" id="btn-toggle-pw" class="pw-toggle-btn">Hiện</button>
+            </div>
+          </div>
+
+          <div class="form-group"
+            style="display: flex; align-items: center; justify-content: space-between; font-size: 12.5px;">
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="checkbox" id="login-remember" /> Ghi nhớ phiên
+            </label>
+            <a href="about-kp9.html?portal=user" target="_blank" style="color: var(--doan-primary); font-weight: 600;">Giới thiệu &amp; Bản đồ KP9</a>
+          </div>
+
+          <button type="submit" class="btn-login-submit">ĐĂNG NHẬP</button>
+        </form>
+
+        <p style="margin-top: 14px; font-size: 11.5px; color: var(--text-muted); text-align: center; line-height: 1.5;">
+          Công cụ hỗ trợ thông tin nội bộ (không thay thế Phần mềm Quản lý đoàn viên chính thức); dữ liệu lưu trữ cục bộ trên trình duyệt thiết bị (localStorage/IndexedDB), không truyền về máy chủ bên ngoài. Các tính năng bản đồ/video nhúng (Google Maps, OpenStreetMap Nominatim, YouTube, Google Fonts) chỉ kết nối bên thứ ba khi dùng trực tuyến.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       2. GIAO DIỆN CHÍNH CỔNG ĐOÀN VIÊN – HỘI VIÊN (USER)
+       ======================================================================== -->
+  <div id="app-screen" class="app-wrapper">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="header-top-row">
+          <div class="brand-group">
+            <div class="brand-logos">
+              <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'"
+                alt="Huy hiệu Đoàn" />
+              <img src="assets/images/HoiLHTN.png" alt="Huy hiệu Hội LHTN" />
+            </div>
+            <div class="brand-text">
+              <p class="brand-org-parent">Đoàn Thanh Niên - Hội Liên hiệp thanh niên Việt Nam Phường Phú Thọ</p>
+              <h1 id="kp-brand-title">Chi Đoàn - Chi Hội LHTN Khu phố 9</h1>
+            </div>
+          </div>
+
+          <div class="user-actions">
+            <div class="user-pill" title="Tài khoản Đoàn viên – Hội viên">
+              <span class="user-dot"></span>
+              <span id="current-user-label">doanvien@kp9</span>
+            </div>
+            <button type="button" class="btn-user-profile" onclick="openUserPersonalProfileModal()" title="Xem thông tin cá nhân của tài khoản đang đăng nhập">👤 Thông tin cá nhân</button>
+            <button type="button" class="btn-security-cred" onclick="openUserSelfSecurityModal()" title="Đổi tên đăng nhập (Username) và Mật khẩu">🔐 Đổi User / Mật khẩu</button>
+            <button type="button" class="btn-logout" id="btn-logout">Đăng xuất</button>
+          </div>
+        </div>
+
+        <div class="header-nav-row">
+          <nav class="nav-tabs" aria-label="Cổng Đoàn viên - Hội viên Khu phố 9">
+            <div class="nav-dropdown" id="nav-ops-dropdown">
+              <button type="button" class="nav-tab-btn active-doan" id="tab-btn-ops" onclick="toggleNavDropdown('ops', event)" aria-haspopup="true" aria-expanded="false">
+                <span>📋 Nghiệp vụ công tác</span>
+                <span class="nav-tab-sublabel" id="ops-active-sublabel">Công văn</span>
+                <span class="nav-tab-caret">▾</span>
+              </button>
+              <div class="nav-dropdown-menu" id="ops-dropdown-menu" role="menu">
+                <button type="button" class="nav-dropdown-item active-doan" id="tab-btn-docs" onclick="selectNavDropdownTab('docs')" role="menuitem">
+                  <span>📄 Công Văn Đoàn – Hội</span>
+                  <span class="nav-tab-count" id="nav-count-docs">0</span>
+                </button>
+                <button type="button" class="nav-dropdown-item" id="tab-btn-calendar" onclick="selectNavDropdownTab('calendar')" role="menuitem">
+                  <span>📅 Lịch Hoạt Động</span>
+                  <span class="nav-tab-count" id="nav-count-calendar">0</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="nav-tab-btn" id="tab-btn-social" onclick="switchMainTab('social')">
+              <span>📰 Nhật ký / Bảng tin hoạt động nội bộ</span>
+              <span class="nav-tab-count" id="nav-count-social">0</span>
+            </button>
+
+            <div class="nav-dropdown" id="nav-info-dropdown">
+              <button type="button" class="nav-tab-btn" id="tab-btn-info" onclick="toggleNavDropdown('info', event)" aria-haspopup="true" aria-expanded="false">
+                <span>🏛️ Giới thiệu chung</span>
+                <span class="nav-tab-sublabel" id="info-active-sublabel">Bài hát</span>
+                <span class="nav-tab-caret">▾</span>
+              </button>
+              <div class="nav-dropdown-menu" id="info-dropdown-menu" role="menu">
+                <button type="button" class="nav-dropdown-item" id="tab-btn-songs" onclick="selectNavDropdownTab('songs')" role="menuitem">
+                  <span>🎵 Bài hát Đoàn - Hội</span>
+                  <span class="nav-tab-count" id="nav-count-songs">2</span>
+                </button>
+                <button type="button" class="nav-dropdown-item" id="tab-btn-cadres" onclick="selectNavDropdownTab('cadres')" role="menuitem">
+                  <span>🎖️ Cán bộ Đoàn - Hội</span>
+                  <span class="nav-tab-count" id="nav-count-cadres">0</span>
+                </button>
+                <button type="button" class="nav-dropdown-item" id="tab-btn-about" onclick="selectNavDropdownTab('about')" role="menuitem">
+                  <span>🗺️ Giới thiệu &amp; Bản đồ</span>
+                </button>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <div id="song-now-playing-bar" class="song-now-playing-bar" style="display: none;"></div>
+      <div id="song-audio-park" style="display: none;"></div>
+
+      <!-- ====================================================================
+           PHÂN HỆ 1: CÔNG VĂN & VĂN BẢN ĐOÀN - HỘI KHU PHỐ 9 (CHỈ XEM)
+           ==================================================================== -->
+      <section id="view-docs" class="section-view active">
+        <div class="hero-banner doan-theme">
+          <div class="hero-left">
+            <div style="display:flex; gap:8px; flex-shrink:0;">
+              <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'" alt="Huy hiệu Đoàn" class="hero-emblem" />
+              <img src="assets/images/HoiLHTN.png" alt="Logo Hội LHTN" class="hero-emblem" />
+            </div>
+            <div class="hero-text">
+              <h2 id="kp-docs-hero-title">Công Văn &amp; Văn Bản Đoàn – Hội Tại Khu Phố 9</h2>
+              <p>Tra cứu, xem trước và tải xuống các công văn, kế hoạch, thông báo của <strong>Chi đoàn Khu phố 9</strong> và <strong>Chi hội LHTN Khu phố 9</strong> — Phường Phú Thọ.</p>
+              <div class="hero-stats" id="stats-kp-docs"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kp-docs-issuer-tabs">
+          <button type="button" class="kp-doc-filter-btn active" onclick="setKpDocsIssuerFilter('ALL', this)">
+            <span>📋 Tất cả văn bản Đoàn – Hội</span>
+            <span class="kp-doc-filter-count" id="kp-doc-count-all">0</span>
+          </button>
+          <button type="button" class="kp-doc-filter-btn" onclick="setKpDocsIssuerFilter('doan', this)">
+            <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'" alt="Đoàn" />
+            <span>Văn bản Đoàn (Chi đoàn KP 9)</span>
+            <span class="kp-doc-filter-count" id="kp-doc-count-doan">0</span>
+          </button>
+          <button type="button" class="kp-doc-filter-btn hoi-btn" onclick="setKpDocsIssuerFilter('hoi', this)">
+            <img src="assets/images/HoiLHTN.png" alt="Hội LHTN" />
+            <span>Văn bản Hội LHTN (Chi hội KP 9)</span>
+            <span class="kp-doc-filter-count" id="kp-doc-count-hoi">0</span>
+          </button>
+        </div>
+
+        <div class="toolbar-card">
+          <div class="toolbar-filters">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="search-kp-docs" placeholder="Tìm theo số văn bản, tiêu đề, trích yếu..." oninput="renderKpDocsView()" />
+            </div>
+            <select id="filter-type-kp-docs" class="filter-select" onchange="renderKpDocsView()" aria-label="Lọc loại văn bản">
+              <option value="ALL">Tất cả loại văn bản</option>
+              <option value="Công văn">Công văn</option>
+              <option value="Kế hoạch">Kế hoạch</option>
+              <option value="Thông báo">Thông báo</option>
+              <option value="Hướng dẫn">Hướng dẫn</option>
+              <option value="Quyết định">Quyết định</option>
+              <option value="Thư mời / Triệu tập">Thư mời / Triệu tập</option>
+              <option value="Báo cáo">Báo cáo</option>
+            </select>
+            <select id="filter-level-kp-docs" class="filter-select" onchange="renderKpDocsView()" aria-label="Lọc theo cấp ban hành">
+              <option value="ALL">Tất cả cấp ban hành</option>
+              <option value="KP9">Cấp Khu phố (Chi Đoàn / Chi Hội)</option>
+              <option value="WARD">Cấp Phường</option>
+              <option value="CITY">Cấp Thành phố</option>
+              <option value="CENTRAL">Cấp Trung ương</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="kp-docs-list-container" class="ward-docs-list" style="max-height:none;"></div>
+      </section>
+
+      <!-- ====================================================================
+           PHÂN HỆ 2: LỊCH SỰ KIỆN HÀNG THÁNG ĐOÀN - HỘI (CHỈ XEM)
+           ==================================================================== -->
+      <section id="view-calendar" class="section-view">
+        <div class="toolbar-card act-cal-filter-bar">
+          <div class="act-cal-level-chips" id="cal-level-filter-chips">
+            <button type="button" class="act-level-chip active" data-level="ALL" onclick="setCalendarLevelFilter('ALL', this)">Tất cả</button>
+            <button type="button" class="act-level-chip level-kp9" data-level="KP9" onclick="setCalendarLevelFilter('KP9', this)"><span class="lvl-dot kp9"></span>Cấp khu phố</button>
+            <button type="button" class="act-level-chip level-ward" data-level="WARD" onclick="setCalendarLevelFilter('WARD', this)"><span class="lvl-dot ward"></span>Cấp phường</button>
+            <button type="button" class="act-level-chip level-city" data-level="CITY" onclick="setCalendarLevelFilter('CITY', this)"><span class="lvl-dot city"></span>Cấp thành phố</button>
+            <button type="button" class="act-level-chip level-central" data-level="CENTRAL" onclick="setCalendarLevelFilter('CENTRAL', this)"><span class="lvl-dot central"></span>Cấp Trung ương</button>
+          </div>
+          <div class="toolbar-actions" style="gap: 8px;">
+            <select id="cal-org-filter" class="filter-select" onchange="renderMonthlyActivityCalendar()" aria-label="Lọc theo tổ chức chủ trì">
+              <option value="ALL">Tất cả chủ trì</option>
+              <option value="DOAN">Đoàn Thanh niên</option>
+              <option value="HOI">Hội LHTN Việt Nam</option>
+              <option value="BOTH">Cả hai</option>
+            </select>
+            <div class="export-dropdown-wrap">
+              <button type="button" class="btn btn-outline" id="btn-export-calendar" onclick="toggleCalendarExportMenu(event)">🖨️ In / Xuất Lịch ▾</button>
+              <div class="export-menu" id="export-menu-calendar">
+                <button type="button" class="export-menu-item" onclick="exportActivityCalendar('xlsx')">📊 Xuất file Excel (.xlsx)</button>
+                <button type="button" class="export-menu-item" onclick="exportActivityCalendar('pdf')">🖨️ In / Lưu PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="act-cal-layout">
+          <div class="act-cal-center">
+            <div class="act-cal-board-head">
+              <div class="act-cal-head-left">
+                <h3 id="act-cal-heading-month-year">Tháng 12, 2026</h3>
+                <div class="act-cal-view-tabs" role="tablist" aria-label="Chế độ xem lịch">
+                  <button type="button" class="act-view-tab-btn" id="cal-view-btn-week" onclick="setActivityCalendarViewMode('week')">Tuần</button>
+                  <button type="button" class="act-view-tab-btn active" id="cal-view-btn-month" onclick="setActivityCalendarViewMode('month')">Tháng</button>
+                  <button type="button" class="act-view-tab-btn" id="cal-view-btn-year" onclick="setActivityCalendarViewMode('year')">Năm</button>
+                </div>
+              </div>
+              <div class="act-cal-nav-controls">
+                <button type="button" class="btn btn-outline btn-sm" onclick="shiftActivityCalendarPeriod(-1)" title="Kỳ trước">&lsaquo;</button>
+                <select id="act-cal-month-select" class="filter-select" style="padding:5px 10px;" onchange="onActivityCalSelectChange()" aria-label="Chọn tháng"></select>
+                <select id="act-cal-year-select" class="filter-select" style="padding:5px 10px;" onchange="onActivityCalSelectChange()" aria-label="Chọn năm"></select>
+                <button type="button" class="btn btn-outline btn-sm" onclick="shiftActivityCalendarPeriod(1)" title="Kỳ sau">&rsaquo;</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="jumpToCurrentActivityMonth()">Hôm nay</button>
+              </div>
+            </div>
+
+            <div id="act-cal-weekdays" class="act-cal-weekdays">
+              <div>Thứ 2</div>
+              <div>Thứ 3</div>
+              <div>Thứ 4</div>
+              <div>Thứ 5</div>
+              <div>Thứ 6</div>
+              <div>Thứ 7</div>
+              <div class="sun">Chủ nhật</div>
+            </div>
+
+            <div id="act-cal-grid" class="act-cal-grid"></div>
+          </div>
+
+          <aside class="act-cal-right-margin" aria-label="Thông tin ngày và danh sách hoạt động">
+            <div class="act-today-spotlight" id="act-today-spotlight">
+              <div class="act-today-date-box">
+                <div class="act-today-badge-row">
+                  <div class="act-today-top-badge" id="act-right-badge">NGÀY HIỆN TẠI</div>
+                  <button type="button" class="act-reset-today-btn" id="act-reset-today-btn" style="display:none;" onclick="resetActivitySelectedDayToToday()">Về hôm nay</button>
+                </div>
+                <div class="act-today-weekday" id="act-today-weekday">Thứ Năm</div>
+                <div class="act-today-daynum" id="act-today-daynum">03</div>
+                <div class="act-today-monthyear" id="act-today-monthyear">Tháng 12 năm 2026</div>
+              </div>
+              <div class="act-today-events-wrap">
+                <div class="act-today-events-title"><span id="act-right-events-heading">Sự kiện hôm nay</span> (<span id="act-today-ev-count">0</span>)</div>
+                <div id="act-today-events-list" class="act-sidebar-events-list"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PHÂN HỆ 3: NHẬT KÝ / BẢNG TIN HOẠT ĐỘNG NỘI BỘ (TƯƠNG TÁC ĐOÀN VIÊN)
+           ==================================================================== -->
+      <section id="view-social" class="section-view">
+        <div class="hero-banner gs-hero-banner">
+          <div class="hero-left">
+            <div style="display:flex; gap:8px; flex-shrink:0;">
+              <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'" alt="Huy hiệu Đoàn" class="hero-emblem" />
+              <img src="assets/images/HoiLHTN.png" alt="Logo Hội LHTN" class="hero-emblem" />
+            </div>
+            <div class="hero-text">
+              <h2>📰 Nhật Ký / Bảng Tin Hoạt Động Nội Bộ — Chi đoàn &amp; Chi hội Khu phố 9</h2>
+              <p>Sổ nhật ký &amp; bảng tin sinh hoạt nội bộ lưu trữ cục bộ trên thiết bị, ghi nhận hình ảnh, video clip và thông tin các <strong>hoạt động Đoàn – Hội</strong>, <strong>hoạt động trọng thể</strong> và <strong>dịp lễ lớn</strong> của tuổi trẻ Khu phố 9 (không phải dịch vụ mạng xã hội công cộng).</p>
+              <div class="hero-stats" id="stats-social"></div>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <img src="assets/images/DoanVien.png" alt="Đoàn viên" class="hero-illustration" style="height: 92px;" />
+            <img src="assets/images/HoiVien.png" alt="Hội viên" class="hero-illustration" style="height: 92px;" />
+          </div>
+        </div>
+
+        <div class="toolbar-card gs-filter-toolbar">
+          <div class="act-cal-level-chips" id="social-category-filter-chips">
+            <button type="button" class="act-level-chip active" data-category="ALL" onclick="setSocialCategoryFilter('ALL', this)">Tất cả bài đăng</button>
+            <button type="button" class="act-level-chip" data-category="Hoạt động Đoàn - Hội" onclick="setSocialCategoryFilter('Hoạt động Đoàn - Hội', this)">Hoạt động Đoàn - Hội</button>
+            <button type="button" class="act-level-chip" data-category="Hoạt động trọng thể" onclick="setSocialCategoryFilter('Hoạt động trọng thể', this)">Hoạt động trọng thể</button>
+            <button type="button" class="act-level-chip" data-category="Dịp lễ lớn" onclick="setSocialCategoryFilter('Dịp lễ lớn', this)">Dịp lễ lớn</button>
+            <button type="button" class="act-level-chip" data-category="Khoảnh khắc Đoàn viên" onclick="setSocialCategoryFilter('Khoảnh khắc Đoàn viên', this)">Khoảnh khắc Đoàn viên</button>
+          </div>
+          <div class="toolbar-actions" style="gap: 8px;">
+            <div class="search-box" style="min-width: 220px;">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="social-search-input" class="form-control" placeholder="Tìm bài viết, người đăng, địa điểm..." oninput="renderGreenSocialFeed()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="gs-feed-shell">
+          <div class="gs-composer-card">
+            <div class="gs-composer-top">
+              <div class="gs-composer-avatar">
+                <img id="gs-composer-avatar-img" src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'" alt="Avatar" />
+              </div>
+              <button type="button" class="gs-composer-trigger" id="btn-open-social-composer" onclick="openSocialPostModal('add')">
+                Bạn đang nghĩ gì? Chia sẻ ảnh, video hoặc tin hoạt động Đoàn - Hội...
+              </button>
+            </div>
+            <div class="gs-composer-quick-actions">
+              <button type="button" class="gs-quick-btn" onclick="openSocialPostModal('add', null, 'image')">
+                <span class="gs-icon-img">🖼️</span>
+                <span>Ảnh</span>
+              </button>
+              <button type="button" class="gs-quick-btn" onclick="openSocialPostModal('add', null, 'video')">
+                <span class="gs-icon-vid">🎬</span>
+                <span>Video clip</span>
+              </button>
+              <button type="button" class="gs-quick-btn" onclick="openSocialPostModal('add', null, 'emoji')">
+                <span class="gs-icon-emo">😊</span>
+                <span>Icon / Emoji</span>
+              </button>
+              <button type="button" class="gs-quick-btn" onclick="openSocialPostModal('add', null, 'location')">
+                <span class="gs-icon-loc">📍</span>
+                <span>Vị trí</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="social-posts-feed" class="gs-posts-feed"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PHÂN HỆ 4: KHO BÀI HÁT ĐOÀN - HỘI KHU PHỐ 9 (CHỈ XEM & NGHE)
+           ==================================================================== -->
+      <section id="view-songs" class="section-view">
+        <div class="hero-banner doan-theme">
+          <div class="hero-left">
+            <div style="display: flex; gap: 8px; flex-shrink: 0;">
+              <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'" alt="Huy hiệu Đoàn" class="hero-emblem" />
+              <img src="assets/images/HoiLHTN.png" alt="Huy hiệu Hội LHTN" class="hero-emblem" />
+            </div>
+            <div class="hero-text">
+              <h2>Kho Bài Hát Sinh Hoạt Đoàn – Hội Khu Phố 9</h2>
+              <p>Phát trực tiếp Đoàn ca, Hội ca (MP3 chuẩn tích hợp sẵn), xem lời bài hát và mở nhanh Clip MV / Lyrics phục vụ lễ chào cờ và sinh hoạt chi đoàn – chi hội.</p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <img src="assets/images/DoanVien.png" alt="Đoàn viên" class="hero-illustration" style="height: 96px;" />
+            <img src="assets/images/HoiVien.png" alt="Hội viên" class="hero-illustration" style="height: 96px;" />
+          </div>
+        </div>
+
+        <div class="song-folders-grid">
+          <button type="button" class="song-folder-card doan-folder active" id="folder-card-doan" onclick="openSongCategory('doan')">
+            <div class="song-folder-left">
+              <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'" alt="Đoàn TNCS" />
+              <div class="song-folder-info">
+                <h3>Mục 1: Bài hát Đoàn Thanh niên</h3>
+                <p id="folder-sub-doan">Đoàn ca (Thanh niên làm theo lời Bác) &amp; ca khúc Đoàn</p>
+              </div>
+            </div>
+            <span class="song-folder-action" id="folder-btn-label-doan">📂 Đang mở (1 bài)</span>
+          </button>
+
+          <button type="button" class="song-folder-card hoi-folder" id="folder-card-hoi" onclick="openSongCategory('hoi')">
+            <div class="song-folder-left">
+              <img src="assets/images/HoiLHTN.png" alt="Hội LHTN" />
+              <div class="song-folder-info">
+                <h3>Mục 2: Bài hát Hội Liên hiệp Thanh niên</h3>
+                <p id="folder-sub-hoi">Hội ca (Lên Đàng) &amp; ca khúc Hội LHTN Việt Nam</p>
+              </div>
+            </div>
+            <span class="song-folder-action" id="folder-btn-label-hoi">📁 Mở mục Hội (1 bài)</span>
+          </button>
+        </div>
+
+        <div id="song-panel-doan" class="song-section-panel open">
+          <div class="song-panel-header">
+            <div class="song-panel-title">
+              <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'" alt="Đoàn" />
+              <h4>Danh sách Bài hát Đoàn Thanh niên Cộng sản Hồ Chí Minh</h4>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="search-song-doan" class="form-control" style="width: 230px; padding: 7px 11px; font-size: 13px;" placeholder="Tìm bài hát Đoàn..." oninput="renderSongCategoryList('doan')" />
+            </div>
+          </div>
+          <div id="songs-list-doan" class="songs-list-container"></div>
+        </div>
+
+        <div id="song-panel-hoi" class="song-section-panel">
+          <div class="song-panel-header">
+            <div class="song-panel-title">
+              <img src="assets/images/HoiLHTN.png" alt="Hội LHTN" />
+              <h4>Danh sách Bài hát Hội Liên hiệp Thanh niên Việt Nam</h4>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <input type="text" id="search-song-hoi" class="form-control" style="width: 230px; padding: 7px 11px; font-size: 13px;" placeholder="Tìm bài hát Hội..." oninput="renderSongCategoryList('hoi')" />
+            </div>
+          </div>
+          <div id="songs-list-hoi" class="songs-list-container"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PHÂN HỆ 5: GIỚI THIỆU NHÂN SỰ CÁN BỘ ĐOÀN - HỘI KHU PHỐ 9 (CHỈ XEM)
+           ==================================================================== -->
+      <section id="view-cadres" class="section-view">
+        <div class="toolbar-card cadres-toolbar">
+          <div class="cadres-rule-summary" id="cadres-rule-summary"></div>
+        </div>
+
+        <div class="cadres-boards-stack">
+          <div id="doan-cadres-board-host"></div>
+          <div id="hoi-cadres-board-host"></div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           PHÂN HỆ 6: GIỚI THIỆU TỔ CHỨC & BẢN ĐỒ KHU PHỐ 9
+           ==================================================================== -->
+      <section id="view-about" class="section-view">
+        <div class="hero-banner doan-theme">
+          <div class="hero-left">
+            <div class="hero-text">
+              <h2>Đoàn TNCS Hồ Chí Minh &amp; Hội Liên hiệp Thanh niên Việt Nam</h2>
+              <p>Chi đoàn Khu phố 9 và Chi hội Liên hiệp Thanh niên Việt Nam Khu phố 9 trực thuộc Phường Phú Thọ (TP. Hồ Chí Minh)
+                là nơi đoàn kết, tập hợp, rèn luyện thanh niên tiên tiến và triển khai các phong trào xung kích tình nguyện tại địa bàn dân cư.</p>
+            </div>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <img src="assets/images/DoanVien.png" alt="Đoàn viên" class="hero-illustration" style="height: 98px;" />
+            <img src="assets/images/HoiVien.png" alt="Hội viên" class="hero-illustration" style="height: 98px;" />
+          </div>
+        </div>
+
+        <section id="about-cadres-section" style="margin-bottom: 18px;">
+          <div class="cadres-boards-stack">
+            <div id="about-doan-cadres-host"></div>
+            <div id="about-hoi-cadres-host"></div>
+          </div>
+        </section>
+
+        <section id="kp-phutho-map-section" class="about-section-card" style="margin-bottom: 18px;">
+          <div class="about-section-head">
+            <div>
+              <h3>🗺️ Bản Đồ Địa Bàn Khu Phố 9 &amp; 18 Khu Phố Thuộc Phường Phú Thọ</h3>
+              <p>Mặc định chọn tâm điểm <strong>Khu phố 9</strong> • Nhấn chuột vào từng khu phố trên bản đồ để hiển thị tên khu phố và các cơ quan, đơn vị ở cột bên phải (tài liệu minh họa, tham khảo phục vụ sinh hoạt nội bộ Chi đoàn &amp; Chi hội KP9).</p>
+            </div>
+          </div>
+          <div id="kp-about-phutho-map"></div>
+        </section>
+
+        <section id="kp-hcm168-map-section" class="about-section-card" style="margin-bottom: 18px;">
+          <div class="about-section-head">
+            <div>
+              <h3>🗾 Bản Đồ Ranh Giới 168 Phường, Xã &amp; Đặc Khu TP. Hồ Chí Minh</h3>
+              <p>Tra cứu ranh giới 168 đơn vị hành chính cấp xã TP. Hồ Chí Minh (113 Phường, 54 Xã, 1 Đặc khu Côn Đảo) • Nổi bật vị trí Phường Phú Thọ (tài liệu minh họa, tham khảo phục vụ sinh hoạt nội bộ Chi đoàn &amp; Chi hội KP9).</p>
+            </div>
+            <div>
+              <a href="ban-do-tphcm-168.html?portal=user" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">⛶ Mở Toàn Màn Hình 168 ĐVHC</a>
+            </div>
+          </div>
+          <div id="kp-about-hcm168-map"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       3. HỘP THOẠI XEM CHI TIẾT SỰ KIỆN LỊCH (CHỈ XEM)
+       ======================================================================== -->
+  <div id="calendar-detail-modal" class="modal-backdrop">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header" id="cal-detail-header">
+        <div class="modal-header-left">
+          <div id="cal-detail-logos" style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'" alt="Logo Đoàn" />
+          </div>
+          <h3 id="cal-detail-title">Thông tin sự kiện</h3>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeActivityDetailModal()">✕</button>
+      </div>
+      <div class="modal-body" id="cal-detail-body"></div>
+      <div class="modal-footer" style="justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeActivityDetailModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. HỘP THOẠI ĐĂNG / SỬA BÀI NHẬT KÝ / BẢNG TIN HOẠT ĐỘNG NỘI BỘ
+       ======================================================================== -->
+  <div id="social-post-modal" class="modal-backdrop">
+    <div class="modal-dialog gs-modal-dialog">
+      <div class="gs-modal-header">
+        <h3 id="social-post-modal-title">Tạo bài viết</h3>
+        <button type="button" class="gs-modal-close" onclick="closeSocialPostModal()" aria-label="Đóng hộp thoại">✕</button>
+      </div>
+
+      <form id="social-post-form" onsubmit="handleSocialPostSubmit(event)">
+        <div class="gs-modal-body">
+          <input type="hidden" id="social-post-mode" value="add" />
+          <input type="hidden" id="social-post-edit-id" value="" />
+
+          <div class="gs-author-row">
+            <div class="gs-author-avatar">
+              <img id="gs-modal-author-avatar-img" src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'" alt="Tác giả" />
+            </div>
+            <div class="gs-author-meta">
+              <input type="text" id="social-post-author" class="gs-author-input" list="social-author-datalist" placeholder="Tên người đăng..." required />
+              <datalist id="social-author-datalist"></datalist>
+              <div class="gs-author-pills">
+                <select id="social-post-category" class="gs-pill-select" aria-label="Chủ đề bài viết">
+                  <option value="Hoạt động Đoàn - Hội">🌿 Hoạt động Đoàn - Hội</option>
+                  <option value="Hoạt động trọng thể">🚩 Hoạt động trọng thể</option>
+                  <option value="Dịp lễ lớn">🎉 Dịp lễ lớn</option>
+                  <option value="Khoảnh khắc Đoàn viên">📸 Khoảnh khắc Đoàn viên</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <textarea id="social-post-content" class="gs-textarea" rows="4" placeholder="Bạn đang nghĩ gì?"></textarea>
+
+          <div id="social-selected-location-chip" class="gs-selected-location-chip" style="display:none;">
+            <span id="social-selected-location-text"></span>
+            <button type="button" class="gs-chip-clear" onclick="clearSocialLocation()" title="Bỏ vị trí">✕</button>
+          </div>
+
+          <div id="social-post-media-preview" class="gs-media-preview-grid" style="display:none;"></div>
+
+          <div id="social-emoji-picker" class="gs-emoji-picker" style="display:none;">
+            <div class="gs-subpanel-head">
+              <span>😊 Chọn icon / emoji chèn vào bài viết</span>
+              <button type="button" class="gs-subpanel-close" onclick="toggleSocialEmojiPicker(false)">✕</button>
+            </div>
+            <div id="social-emoji-grid" class="gs-emoji-grid"></div>
+          </div>
+
+          <div id="social-location-panel" class="gs-location-panel" style="display:none;">
+            <div class="gs-subpanel-head">
+              <span>📍 Chọn vị trí / địa điểm (Bản đồ cập nhật chính xác)</span>
+              <button type="button" class="gs-subpanel-close" onclick="toggleSocialLocationPanel(false)">✕</button>
+            </div>
+            <div class="gs-location-search-row">
+              <input type="text" id="social-location-search" class="form-control" placeholder="Nhập địa chỉ, tên đường, phường, địa điểm..." onkeydown="if(event.key==='Enter'){event.preventDefault();searchSocialLocation();}" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="searchSocialLocation()">Tìm</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="useCurrentBrowserLocation()" title="Lấy tọa độ hiện tại từ thiết bị">📍 Vị trí hiện tại</button>
+            </div>
+            <div id="social-location-results" class="gs-location-results"></div>
+            <div id="social-location-map-wrap" class="gs-location-map-wrap" style="display:none;">
+              <iframe id="social-location-map-frame" class="gs-map-iframe" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Bản đồ vị trí đã chọn"></iframe>
+              <div class="gs-location-confirm-bar">
+                <span id="social-location-preview-label" style="font-size:12px;color:var(--text-secondary);"></span>
+                <button type="button" class="btn btn-primary btn-sm" id="social-location-confirm-btn" onclick="confirmSocialLocation()">✓ Gắn vị trí này vào bài viết</button>
+              </div>
+            </div>
+          </div>
+
+          <input type="file" id="social-image-input" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.bmp" multiple style="display:none;" onchange="handleSocialMediaFilesSelect(this, 'image')" />
+          <input type="file" id="social-video-input" accept="video/*,.mp4,.webm,.mov,.m4v" multiple style="display:none;" onchange="handleSocialMediaFilesSelect(this, 'video')" />
+
+          <div class="gs-add-to-post-bar">
+            <span class="gs-add-label">Thêm vào bài viết của bạn</span>
+            <div class="gs-action-icons">
+              <button type="button" class="gs-action-icon-btn icon-img" id="btn-social-add-image" onclick="triggerSocialImagePicker()" title="Thêm ảnh">🖼️</button>
+              <button type="button" class="gs-action-icon-btn icon-vid" id="btn-social-add-video" onclick="triggerSocialVideoPicker()" title="Thêm video clip (dưới 100 MB)">🎬</button>
+              <button type="button" class="gs-action-icon-btn icon-emo" id="btn-social-toggle-emoji" onclick="toggleSocialEmojiPicker()" title="Thêm icon / emoji">😊</button>
+              <button type="button" class="gs-action-icon-btn icon-loc" id="btn-social-toggle-location" onclick="toggleSocialLocationPanel()" title="Thêm vị trí / địa điểm">📍</button>
+            </div>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-muted); text-align:right; margin-top:-4px;">Hỗ trợ đăng ảnh &amp; video clip dung lượng dưới 100 MB</div>
+
+          <button type="submit" class="gs-submit-btn" id="btn-social-submit">Đăng</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       5. HỘP THOẠI XEM TRƯỚC VĂN BẢN HTML AN TOÀN (SANDBOX CHỐNG XSS)
+       ======================================================================== -->
+  <div id="doc-sandbox-preview-modal" class="modal-backdrop">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header doan-modal-header">
+        <div class="modal-header-left">
+          <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'" alt="Logo" />
+          <h3 id="doc-sandbox-preview-title">📄 Xem trước văn bản an toàn</h3>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeDocSandboxPreviewModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="doc-sandbox-iframe" sandbox="" style="width:100%; height:70vh; border:1px solid var(--border-color); border-radius:8px; background:#ffffff;" title="Xem trước văn bản trong vùng cách ly an toàn"></iframe>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeDocSandboxPreviewModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       6. TRÌNH XEM PHÓNG TO ẢNH / VIDEO CLIP (THOÁT VỀ ĐÚNG VỊ TRÍ BÀI VIẾT)
+       ======================================================================== -->
+  <div id="social-media-lightbox" class="gs-lightbox-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-label="Xem phóng to ảnh hoặc video">
+    <button type="button" class="gs-lightbox-close" id="btn-gs-lightbox-close" onclick="closeSocialMediaLightbox()" title="Thoát (quay về bài viết đang xem)">✕ Thoát</button>
+    <div id="gs-lightbox-stage" class="gs-lightbox-stage"></div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ========================================================================
+       7. HỘP THOẠI XEM THÔNG TIN CÁ NHÂN TÀI KHOẢN USER
+       ======================================================================== -->
+  <div id="user-personal-profile-modal" class="modal-backdrop">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header doan-modal-header">
+        <div class="modal-header-left">
+          <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'" alt="Logo" />
+          <h3>👤 Thông Tin Cá Nhân Tài Khoản</h3>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeUserPersonalProfileModal()" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="uprof-header-card">
+          <div class="uprof-avatar-wrap">
+            <img id="uprof-avatar-img" src="assets/images/DoanVien.png" alt="Ảnh đại diện cá nhân" />
+          </div>
+          <div class="uprof-header-meta">
+            <h4 id="uprof-full-name">Đoàn viên – Hội viên KP9</h4>
+            <div id="uprof-badges" class="uprof-badges"></div>
+            <div id="uprof-account-note" class="uprof-account-note"></div>
+          </div>
+        </div>
+        <div id="uprof-details-grid" class="uprof-info-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeUserPersonalProfileModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       8. HỘP THOẠI ĐỔI USERNAME & MẬT KHẨU CỦA USER
+       ======================================================================== -->
+  <div id="user-self-security-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header doan-modal-header">
+        <h3>🔐 Đổi Username &amp; Mật Khẩu Tài Khoản Cá Nhân</h3>
+        <button type="button" class="modal-close-btn" onclick="closeUserSelfSecurityModal()" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="sec-unit-banner">
+          <div class="sec-unit-banner-top">
+            <div>
+              <span class="sec-unit-badge">Tài khoản USER</span>
+              <strong id="user-sec-modal-fullname" class="sec-unit-title">Đoàn viên – Hội viên KP9</strong>
+            </div>
+            <div class="sec-current-cred-pill">
+              <span>User: <code id="user-sec-current-username">doanvien@kp9</code></span>
+              <span style="opacity:0.4;">|</span>
+              <span>Mật khẩu: <code>🔒 Đã băm an toàn (SHA-256)</code></span>
+            </div>
+          </div>
+          <div class="sec-sync-checkbox" style="cursor:default;">
+            <span>🔒 Thông tin Username và Mật khẩu mới sẽ được cập nhật trực tiếp cho tài khoản của bạn trên hệ thống Khu phố 9.</span>
+          </div>
+        </div>
+
+        <div class="sec-cards-grid">
+          <form class="sec-card" onsubmit="handleUserSelfUpdateUsername(event)" autocomplete="off">
+            <div class="sec-card-head">
+              <span class="sec-card-icon">👤</span>
+              <div>
+                <h4>Đổi Tên Đăng Nhập (Username)</h4>
+                <p>Nhập Username mới và xác nhận lại giống hệt</p>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="user-sec-cur-pw-u">Mật khẩu hiện tại (xác thực) <span class="req">*</span></label>
+              <input type="password" id="user-sec-cur-pw-u" class="form-control" placeholder="Nhập mật khẩu hiện tại..." autocomplete="current-password" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="user-sec-new-username">1. Nhập Username mới <span class="req">*</span></label>
+              <input type="text" id="user-sec-new-username" class="form-control" placeholder="VD: nguyenvanan@kp9" oninput="checkUserSelfUsernameMatch()" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="user-sec-confirm-username">2. Nhập lại Username mới <span class="req">*</span></label>
+              <input type="text" id="user-sec-confirm-username" class="form-control" placeholder="Nhập lại giống hệt Username mới..." oninput="checkUserSelfUsernameMatch()" required />
+              <div id="user-sec-username-match-msg" class="sec-match-msg"></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">💾 Lưu Username Mới</button>
+          </form>
+
+          <form class="sec-card" onsubmit="handleUserSelfUpdatePassword(event)" autocomplete="off">
+            <div class="sec-card-head">
+              <span class="sec-card-icon">🔑</span>
+              <div>
+                <h4>Đổi Mật Khẩu Đăng Nhập</h4>
+                <p>Mật khẩu mới tối thiểu 6 ký tự và không chứa khoảng trắng</p>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="user-sec-cur-pw-p">Mật khẩu hiện tại (xác thực) <span class="req">*</span></label>
+              <input type="password" id="user-sec-cur-pw-p" class="form-control" placeholder="Nhập mật khẩu hiện tại..." autocomplete="current-password" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="user-sec-new-password">1. Nhập Mật khẩu mới <span class="req">*</span></label>
+              <input type="password" id="user-sec-new-password" class="form-control" placeholder="Tối thiểu 6 ký tự..." oninput="checkUserSelfPasswordMatch()" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="user-sec-confirm-password">2. Nhập lại Mật khẩu mới <span class="req">*</span></label>
+              <input type="password" id="user-sec-confirm-password" class="form-control" placeholder="Nhập lại giống hệt Mật khẩu mới..." oninput="checkUserSelfPasswordMatch()" required />
+              <div id="user-sec-password-match-msg" class="sec-match-msg"></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">🔐 Lưu Mật Khẩu Mới</button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeUserSelfSecurityModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/cadres-fallback-assets.js"></script>
+  <script src="assets/js/security-vault.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/map-phutho-18kp.js"></script>
+  <script src="assets/js/map-tphcm-168-data.js"></script>
+  <script src="assets/js/map-tphcm-168-ui.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,9 @@
+# Hệ thống Quản lý Chi đoàn & Chi hội Khu phố 9 — Phường Phú Thọ
+# Trang web lưu hành nội bộ - Chặn tất cả các bot tìm kiếm thu thập dữ liệu
+
+User-agent: *
+Disallow: /
+Disallow: /index.html
+Disallow: /about-kp9.html
+Disallow: /ban-do-tphcm-168.html
+Disallow: /assets/

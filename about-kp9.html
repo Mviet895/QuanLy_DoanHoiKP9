@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://drive.google.com https://player.vimeo.com https://maps.google.com https://www.google.com; connect-src 'self' blob: data: https://nominatim.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>Giới thiệu Đoàn – Hội &amp; Bản đồ Khu phố 9 — Phường Phú Thọ</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="stylesheet" href="assets/css/reset.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+
+<body>
+
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-logos">
+          <img src="assets/images/Huy_Hiệu_Đoàn.png" onerror="this.src='assets/images/Huy_Hieu_Doan.png'"
+            alt="Huy hiệu Đoàn" />
+          <img src="assets/images/HoiLHTN.png" alt="Huy hiệu Hội LHTN" />
+        </div>
+        <div class="brand-text">
+          <h1>Giới thiệu Tổ chức Đoàn – Hội Khu phố 9</h1>
+          <p style="font-size: 12px; font-weight: 700; color: #003399; margin: 2px 0 0 0;">Đoàn thanh niên - Hội Liên hiệp thanh niên phường Phú Thọ</p>
+        </div>
+      </div>
+
+      <div class="user-actions">
+        <a href="index.html" id="about-back-kp-btn" class="btn btn-primary btn-sm">&larr; Về Trang Quản lý KP9</a>
+        <a href="#kp-phutho-map-section" class="btn btn-primary btn-sm" style="background: #0284c7; border-color: #0284c7; color: #ffffff;">🗺️ Bản đồ Phường Phú Thọ</a>
+        <a href="ban-do-tphcm-168.html" class="btn btn-primary btn-sm" style="background: #0056b3; border-color: #0056b3; color: #ffffff;">🗾 Bản đồ 168 TP.HCM</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Giới thiệu Đoàn TNCS Hồ Chí Minh & Hội LHTN Việt Nam -->
+    <div class="hero-banner doan-theme">
+      <div class="hero-left">
+        <div class="hero-text">
+          <h2>Đoàn TNCS Hồ Chí Minh &amp; Hội Liên hiệp Thanh niên Việt Nam</h2>
+          <p>Chi đoàn Khu phố 9 và Chi hội Liên hiệp Thanh niên Việt Nam Khu phố 9 trực thuộc Phường Phú Thọ (TP. Hồ Chí Minh)
+            là nơi đoàn kết, tập hợp, rèn luyện thanh niên tiên tiến và triển khai các phong trào xung kích tình nguyện tại địa bàn dân cư.</p>
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <img src="assets/images/DoanVien.png" alt="Đoàn viên" class="hero-illustration" style="height: 98px;" />
+        <img src="assets/images/HoiVien.png" alt="Hội viên" class="hero-illustration" style="height: 98px;" />
+      </div>
+    </div>
+
+
+    <!-- Giới thiệu sơ đồ Chi đoàn & Chi hội LHTN Khu phố 9 -->
+    <section id="about-cadres-section" style="margin-bottom: 18px;">
+      <div class="cadres-boards-stack">
+        <div id="about-doan-cadres-host"></div>
+        <div id="about-hoi-cadres-host"></div>
+      </div>
+    </section>
+
+    <!-- Bản đồ trực quan Phường Phú Thọ (mặc định làm nổi bật Khu phố 9) -->
+    <section id="kp-phutho-map-section" class="about-section-card" style="margin-bottom: 18px;">
+      <div class="about-section-head">
+        <div>
+          <h3>🗺️ Bản Đồ Địa Bàn Khu Phố 9 &amp; 18 Khu Phố Thuộc Phường Phú Thọ</h3>
+          <p>Mặc định chọn tâm điểm <strong>Khu phố 9</strong> • Nhấn chuột vào từng khu phố trên bản đồ để hiển thị tên khu phố và các cơ quan, đơn vị ở cột bên phải.</p>
+        </div>
+      </div>
+      <div id="kp-about-phutho-map"></div>
+    </section>
+
+    <!-- Bản đồ ranh giới 168 ĐVHC TP.HCM -->
+    <section id="kp-hcm168-map-section" class="about-section-card" style="margin-bottom: 18px;">
+      <div class="about-section-head">
+        <div>
+          <h3>🗾 Bản Đồ Ranh Giới 168 Phường, Xã &amp; Đặc Khu TP. Hồ Chí Minh</h3>
+          <p>Tra cứu minh họa ranh giới 168 đơn vị hành chính cấp xã TP. Hồ Chí Minh (113 Phường, 54 Xã, 1 Đặc khu Côn Đảo) • Nổi bật vị trí Phường Phú Thọ (tài liệu tham khảo phục vụ sinh hoạt nội bộ).</p>
+        </div>
+        <div>
+          <a href="ban-do-tphcm-168.html" class="btn btn-primary btn-sm">⛶ Mở Toàn Màn Hình 168 ĐVHC</a>
+        </div>
+      </div>
+      <div id="kp-about-hcm168-map"></div>
+    </section>
+  </main>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="assets/js/cadres-fallback-assets.js"></script>
+  <script src="assets/js/security-vault.js"></script>
+  <script src="assets/js/api-client.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/map-phutho-18kp.js"></script>
+  <script src="assets/js/map-tphcm-168-data.js"></script>
+  <script src="assets/js/map-tphcm-168-ui.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const isUserOrigin = params.get('portal') === 'user' || (document.referrer || '').includes('/user/');
+      if (isUserOrigin) {
+        const backBtn = document.getElementById('about-back-kp-btn');
+        if (backBtn) {
+          backBtn.href = 'user/index.html';
+          backBtn.textContent = '← Về Cổng USER KP9';
+        }
+        document.querySelectorAll('a[href="ban-do-tphcm-168.html"]').forEach((el) => {
+          el.href = 'ban-do-tphcm-168.html?portal=user';
+        });
+      }
+      if (typeof renderPhuThoInteractiveMap === 'function') {
+        renderPhuThoInteractiveMap('kp-about-phutho-map', { highlightKp: 9 });
+      }
+      if (typeof renderHcm168InteractiveMap === 'function') {
+        renderHcm168InteractiveMap('kp-about-hcm168-map');
+      }
+    });
+  </script>
+</body>
+
+</html>

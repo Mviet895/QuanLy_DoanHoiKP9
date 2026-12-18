@@ -1,0 +1,506 @@
+{
+  "type": "KP9_PUBLIC_DATA",
+  "version": "1.0",
+  "exportedAt": "2026-12-18T10:39:34.061Z",
+  "wardDocs": [
+    {
+      "id": "doc-kp9-1797488114812",
+      "issuer": "doan",
+      "docLevel": "WARD",
+      "targetMode": "ALL",
+      "targetScopes": [
+        "kp-9"
+      ],
+      "docNumber": "36-KH/ĐTN",
+      "docType": "Công văn",
+      "title": "Kế hoạch XTN 2026",
+      "issueDate": "17/12/2026",
+      "summary": "Kế hoạch triển khai Chiến dịch Xuân tình nguyện lần thứ 17 - Năm 2026 cấp phường.",
+      "hasFile": true,
+      "fileName": "I01.29.29.02-VBNB_2026-KH-0036-2026_dadongdau XUÂN TÌNH NGUYỆN 2027.pdf",
+      "fileSize": 762445,
+      "createdAt": "2026-12-17T06:15:14.828Z"
+    },
+    {
+      "id": "doc-kp9-1797487075049",
+      "issuer": "doan",
+      "docLevel": "KP9",
+      "targetMode": "ALL",
+      "targetScopes": [
+        "kp-9"
+      ],
+      "docNumber": "01-BC/ĐTN",
+      "docType": "Báo cáo",
+      "title": "Tổng kết nhiệm kỳ 2025-2026",
+      "issueDate": "08/11/2026",
+      "summary": "Tổng kết công tác Đoàn và phong trào thanh thiếu niên của Chi Đoàn khu phố 9, nhiệm kỳ 2025-2026",
+      "hasFile": true,
+      "fileName": "PhuTho_KP9_BaoCaoTongKet.docx.pdf",
+      "fileSize": 288217,
+      "createdAt": "2026-12-17T05:57:55.068Z"
+    },
+    {
+      "id": "doc-kp9-1796902260860",
+      "issuer": "doan",
+      "docLevel": "WARD",
+      "targetMode": "ALL",
+      "targetScopes": [
+        "kp-9"
+      ],
+      "docNumber": "?-KH/ĐTN",
+      "docType": "Kế hoạch",
+      "title": "\"Tiếp lửa truyền thống\"",
+      "issueDate": "10/12/2026",
+      "summary": "Hoạt động \"Tiếp lửa truyền thống\" có phối hợp với Hội Cựu chiến binh phường nhằm Chào mừng ngày truyền thống của Hội Cựu chiến binh (06/12) và Ngày thành lập QĐND Việt Nam (22/12)",
+      "hasFile": true,
+      "fileName": "KH_Tiep_Lua_Truyen_Thong_2026.pdf",
+      "fileSize": 175276,
+      "createdAt": "2026-12-10T11:31:00.868Z"
+    },
+    {
+      "id": "doc-kp9-1796902098237",
+      "issuer": "doan",
+      "docLevel": "WARD",
+      "targetMode": "ALL",
+      "targetScopes": [
+        "kp-9"
+      ],
+      "docNumber": "21-TB/ĐTN",
+      "docType": "Thông báo",
+      "title": "Kết quả Thi đua năm 2026",
+      "issueDate": "09/11/2026",
+      "summary": "Kết quả Thi đua các cơ sở Đoàn khối Địa bàn dân cư",
+      "hasFile": true,
+      "fileName": "I01.29.29.02-VBNB_2026-TB-0021-2026_dadongdau.pdf",
+      "fileSize": 711928,
+      "createdAt": "2026-12-10T11:28:18.257Z"
+    }
+  ],
+  "calendarEvents": [
+    {
+      "id": "ev-1796283988455-707",
+      "title": "Lễ ra mắt CTTN cấp phường nhân kỉ niệm 50 năm ngày TP Sài Gòn - Gia Định mang tên Bác",
+      "date": "02/12/2026",
+      "startTime": "15:00",
+      "endTime": "17:00",
+      "level": "WARD",
+      "org": "DOAN",
+      "personnel": "Chi Đoàn khu phố 14",
+      "location": "Hẻm 99 đường Quân Sự",
+      "content": "- Đ/c Việt điểm danh cho KP9, đồng thời cùng đ/c Nguyên hỗ trợ công tác chuẩn bị của KP14.",
+      "hasImage": false,
+      "imageName": "",
+      "hasTrailerFile": false,
+      "trailerFileName": "",
+      "trailerUrl": "",
+      "createdAt": "2026-12-03T07:46:28.455Z"
+    },
+    {
+      "id": "ev-1796401035780-698",
+      "title": "ĐẠI HỘI ĐOÀN VIÊN CHI ĐOÀN KHU PHỐ 9 KHÓA I (2026-2027)",
+      "date": "13/12/2026",
+      "startTime": "15:00",
+      "endTime": "17:00",
+      "level": "KP9",
+      "org": "DOAN",
+      "personnel": "",
+      "location": "Trường tiểu học Phú Thọ (Phân hiệu - Cơ sở 2)",
+      "content": "- Địa chỉ: 391 Cư xá Lê Đại Hành.\n- Các Đoàn viên có mặt lúc 3h chiều để hỗ trợ chuẩn bị cho Đại hội.\n- 3h30: Đón tiếp lãnh đạo khu phố và Đoàn phường và bắt đầu chương trình.",
+      "hasImage": true,
+      "imageName": "Screenshot 2026-12-06 214311.png",
+      "hasTrailerFile": false,
+      "trailerFileName": "",
+      "trailerUrl": "",
+      "createdAt": "2026-12-04T16:17:15.780Z",
+      "updatedAt": "2026-12-06T14:43:20.560Z"
+    },
+    {
+      "id": "ev-1796403020304-369",
+      "title": "Chương trình \"TIẾP LỬA TRUYỀN THỐNG\" nhân kỉ niệm ngày thành lập Quân đội nhân dân Việt Nam",
+      "date": "11/12/2026",
+      "startTime": "13:30",
+      "endTime": "16:00",
+      "level": "WARD",
+      "org": "DOAN",
+      "personnel": "Hội Cựu chiến binh phường",
+      "location": "Hội trưởng Đảng ủy phường",
+      "content": "- Bắt đầu chương trình: 14h00.\n- Thành phần tham gia: \n1. Đ/c Khánh - Bí thư.",
+      "hasImage": false,
+      "imageName": "",
+      "hasTrailerFile": false,
+      "trailerFileName": "",
+      "trailerUrl": "",
+      "createdAt": "2026-12-04T16:50:20.304Z",
+      "updatedAt": "2026-12-10T11:48:12.249Z"
+    },
+    {
+      "id": "ev-1797235534952-706",
+      "title": "Hội nghị Ủy ban MTTQ Việt Nam phường lần thứ IV",
+      "date": "18/12/2026",
+      "startTime": "08:00",
+      "endTime": "10:00",
+      "level": "WARD",
+      "org": "DOAN",
+      "personnel": "Ủy ban MTTQ Việt Nam phường",
+      "location": "Trường TH Phú Thọ (cơ sở chính - 322 Tôn Thất Hiệp)",
+      "content": "Thành phần tham dự của Chi Đoàn:\n- Đ/c Khánh: Nhận khen thưởng tập thể.\n- Đ/c Việt: Nhận khen thưởng cá nhân.",
+      "hasImage": true,
+      "imageName": "Screenshot_20261214_150348_Samsung Notes.jpg",
+      "hasTrailerFile": false,
+      "trailerFileName": "",
+      "trailerUrl": "",
+      "createdAt": "2026-12-14T08:05:34.974Z",
+      "updatedAt": "2026-12-17T07:47:30.995Z"
+    },
+    {
+      "id": "ev-1797475097626-82",
+      "title": "Chia sẻ \"Ngọn nến điện tử\" nhân dịp 80 năm ngày Toàn quốc kháng chiến (19/12/1946 - 19/12/2026)",
+      "date": "19/12/2026",
+      "startTime": "19:50",
+      "endTime": "22:00",
+      "level": "WARD",
+      "org": "DOAN",
+      "personnel": "",
+      "location": "Trên không gian mạng (Facebook)",
+      "content": "Toàn bộ Đoàn viên - Hội viên thực hiện",
+      "hasImage": true,
+      "imageName": "1797474821869_2106226871766397525_g1326722355882749446_201908396f3ece1162ffd850e9045493.jpg",
+      "hasTrailerFile": false,
+      "trailerFileName": "",
+      "trailerUrl": "",
+      "createdAt": "2026-12-17T02:38:17.678Z"
+    },
+    {
+      "id": "ev-1797493801308-322",
+      "title": "Lễ Dâng hương kỉ niệm 80 Ngày Toàn quốc kháng chiến (19/12/1946 - 19/12/2026)",
+      "date": "18/12/2026",
+      "startTime": "06:15",
+      "endTime": "07:15",
+      "level": "WARD",
+      "org": "DOAN",
+      "personnel": "Đảng Ủy - HĐND -UBND - UBMTTQ Việt Nam phường",
+      "location": "Bia tưởng niệm Liệt sĩ Quận 11",
+      "content": "- Cử 2 đồng chí tham dự:\n + Đ/c Việt.\n + Đ/c Thành.",
+      "hasImage": false,
+      "imageName": "",
+      "hasTrailerFile": false,
+      "trailerFileName": "",
+      "trailerUrl": "",
+      "createdAt": "2026-12-17T07:50:01.308Z",
+      "updatedAt": "2026-12-17T07:53:13.301Z"
+    },
+    {
+      "id": "ev-1797493962650-191",
+      "title": "Hội nghị gặp mặt",
+      "date": "19/12/2026",
+      "startTime": "15:00",
+      "endTime": "17:00",
+      "level": "WARD",
+      "org": "DOAN",
+      "personnel": "",
+      "location": "Trường tiểu học Nguyễn Thị Nhỏ",
+      "content": "- Cử 1 đ/c tham dự.",
+      "hasImage": false,
+      "imageName": "",
+      "hasTrailerFile": false,
+      "trailerFileName": "",
+      "trailerUrl": "",
+      "createdAt": "2026-12-17T07:52:42.650Z"
+    }
+  ],
+  "songs": [
+    {
+      "id": "song-doan-1",
+      "category": "doan",
+      "isOfficial": true,
+      "title": "Đoàn ca (Thanh niên làm theo lời Bác)",
+      "author": "Nhạc và lời: Hoàng Hòa",
+      "mp3Url": "",
+      "mp3FileName": "[ Lyric NHẠC THANH NIÊN ] ĐOÀN CA (THANH NIÊN LÀM THEO LỜI BÁC) _ St HOÀNG HOÀ.mp3",
+      "mvUrl": "https://youtu.be/wUG9ANcfNKw?si=WAm6hnB_tLfodeGP",
+      "lyrics": "Kết liên lại thanh niên chúng ta cùng nhau đi lên\nGiơ nắm tay thề gìn giữ hòa bình độc lập tự do\nKết liên lại thanh niên chúng ta cùng quyết tiến bước\nĐánh tan quân thù xây đắp cuộc đời hạnh phúc ấm no.\n\nĐi lên thanh niên chớ ngại ngần chi\nĐi lên thanh niên làm theo lời Bác:\n\"Không có việc gì khó, chỉ sợ lòng không bền\nĐào núi và lấp biển, quyết chí ắt làm nên!\"",
+      "hasCustomAudio": true,
+      "builtInAudioPath": "assets/audio/doan-ca.mp3"
+    },
+    {
+      "id": "song-hoi-1",
+      "category": "hoi",
+      "isOfficial": true,
+      "title": "Hội ca (Lên Đàng)",
+      "author": "Nhạc: Lưu Hữu Phước | Lời: Huỳnh Văn Tiểng - Lưu Hữu Phước",
+      "mp3Url": "",
+      "mp3FileName": "Lên Đàng.mp3",
+      "mvUrl": "https://youtu.be/iWQV1atpkag?si=bBaum-omRtGJkprQ",
+      "lyrics": "Nào anh em ta cùng nhau xông pha, lên đàng\nKiếm nguồn tươi sáng\nTa nguyện đồng lòng điểm tô non sông\nTừ nay ra sức anh tài\nĐoàn ta chen vai nề chi chông gai, lên đàng\nTa người Việt Nam\nNhìn tương lai huy hoàng\nĐoàn ta bước lên đàng cùng hiên ngang hát vang\nNhìn non sông ta trời mây bao la muôn đời\nTâm hồn phơi phới\nMau nhìn hoàn cầu, khá trông năm châu\nCùng nhau tung chí anh hào\nĐoàn ta đi mau lòng trai không nao, lên đàng\nTa người Việt Nam\nNhìn non sông tưng bừng\nĐoàn ta hát vang lừng nào tung bay chí trai\nKìa gương trung kiên truyền lưu muôn năm\nLên đàng kết đoàn hùng tráng\nDanh lừng Bạch Đằng, tiếng vang Chi Lăng\nĐồng tâm noi dấu anh hùng\nNgày xưa ai đem tài cho quê hương bao lần\nKhuông phò nhà Nam\nĐoàn ta ghi trong lòng thề hy sinh đến cùng\nVì non sông thẳng xông",
+      "hasCustomAudio": true,
+      "builtInAudioPath": "assets/audio/len-dang.mp3"
+    },
+    {
+      "id": "song-1793983950437",
+      "category": "doan",
+      "isOfficial": false,
+      "title": "Áo Xanh Gọi Tương Lai (Hòa Minzy x Bùi Tuấn Ngọc x DTAP)",
+      "author": "Nhạc: DTAP | Lời: Bùi Tuấn Ngọc",
+      "mp3Url": "",
+      "mp3FileName": "Áo Xanh Gọi Tương Lai(HoaMinzy).mp3",
+      "hasCustomAudio": true,
+      "mvUrl": "https://youtu.be/ltnNuOMd-cw?si=6WasTM7A0qXLpZUX",
+      "lyrics": ""
+    },
+    {
+      "id": "song-1793984212968",
+      "category": "doan",
+      "isOfficial": false,
+      "title": "Sứ Mệnh Thanh Niên",
+      "author": "Nhạc: Quản Văn Hải | Lời: Quang Huy",
+      "mp3Url": "",
+      "mp3FileName": "SứMệnhThanhNiên.mp3",
+      "hasCustomAudio": true,
+      "mvUrl": "https://youtu.be/G_5sPH4Pfes?si=0Cr32sJmYYTNpxkW",
+      "lyrics": ""
+    },
+    {
+      "id": "song-1793984487411",
+      "category": "hoi",
+      "isOfficial": false,
+      "title": "Tiếp Bước Lên Đàng",
+      "author": "Nhạc và lời: Mai Trâm",
+      "mp3Url": "",
+      "mp3FileName": "MV TIẾP BƯỚC LÊN ĐÀNG.mp3",
+      "hasCustomAudio": true,
+      "mvUrl": "https://youtu.be/b90I8vJHFf4?si=Lp4Qr1pxvhXsSuDk",
+      "lyrics": ""
+    },
+    {
+      "id": "song-1793984596611",
+      "category": "hoi",
+      "isOfficial": false,
+      "title": "Thanh Niên Thành Phố Bác Tiếp Bước Lên Đàng",
+      "author": "Nhạc và lời: Mai Trâm",
+      "mp3Url": "",
+      "mp3FileName": "THANH NIÊN THÀNH PHỐ BÁC TIẾP BƯỚC LÊN ĐÀNG.mp3",
+      "hasCustomAudio": true,
+      "mvUrl": "https://youtu.be/nkRG13QbcAw?si=4PL5Zy9OGzS1tUJd",
+      "lyrics": ""
+    },
+    {
+      "id": "song-1793984960555",
+      "category": "hoi",
+      "isOfficial": false,
+      "title": "Thanh Niên, TIẾN",
+      "author": "Nhạc và lời: Mai Trâm",
+      "mp3Url": "",
+      "mp3FileName": "THANH NIÊN, TIẾN - Bài hát chính thức của ĐH đại biểu HỘI LHTN VN TPHCM lần thứ X - Mai Trâm.mp3",
+      "hasCustomAudio": true,
+      "mvUrl": "https://youtu.be/xmLP6QTj6r0?si=BY9eVHk8bazXeZmu",
+      "lyrics": ""
+    },
+    {
+      "id": "song-1793985122761",
+      "category": "doan",
+      "isOfficial": false,
+      "title": "Khúc Hát Vươn Mình",
+      "author": "Nhạc và lời: Quách Thái Duy",
+      "mp3Url": "",
+      "mp3FileName": "KHÚC HÁT VƯƠN MÌNH  ST_ QUÁCH THÁI DUY, NHÓM SAO VIỆT COVER - CA KHÚC CHÍNH THỨC ĐẠI HỘI.mp3",
+      "hasCustomAudio": true,
+      "mvUrl": "https://youtu.be/L9QaOUKQ5dk?si=pq-1D84Ou0aa8au9",
+      "lyrics": ""
+    },
+    {
+      "id": "song-1796569350222",
+      "category": "doan",
+      "isOfficial": false,
+      "title": "Những Bước Chân Tiên Phong",
+      "author": "Nhạc & Lời: Mai Trâm",
+      "mp3Url": "",
+      "mp3FileName": "Lyric Những bước chân tiên phong.mp3",
+      "hasCustomAudio": true,
+      "mvUrl": "https://youtu.be/47vrRWSlKxo?si=kZ0mIyU17VCUz8ED",
+      "lyrics": "",
+      "updatedAt": 1796569350222
+    },
+    {
+      "id": "song-1796569404402",
+      "category": "hoi",
+      "isOfficial": false,
+      "title": "TỰ HÀO THANH NIÊN VIỆT NAM",
+      "author": "Nhạc & Lời: Mai Trâm",
+      "mp3Url": "",
+      "mp3FileName": "[LYRICS] TỰ HÀO THANH NIÊN VIỆT NAM - ST- Mai Trâm - TB- Nhóm Sao Việt.mp3",
+      "hasCustomAudio": true,
+      "mvUrl": "https://youtu.be/sY7fVrr0nd4?si=4KYrcuhowQa635NU",
+      "lyrics": "",
+      "updatedAt": 1796570096405
+    }
+  ],
+  "cadreTerm": {
+    "termNumber": "I",
+    "termPeriod": "2026 - 2027"
+  },
+  "socialPosts": [
+    {
+      "id": "gs_1797349413600_gg63d",
+      "authorName": "Tuổi trẻ Khu phố 9, phường Phú Thọ",
+      "authorRole": "Cán bộ Đoàn - Hội",
+      "authorAvatar": "",
+      "authorAccountId": "",
+      "authorUsername": "",
+      "category": "Hoạt động Đoàn - Hội",
+      "content": "RECAP SINH HOẠT HÈ 2026 CỦA LIÊN CHI ĐOÀN KHU PHỐ 7 - 9 - 12 - 14",
+      "location": null,
+      "media": [
+        {
+          "mediaId": "gsm_1797349413472_c2sgg6",
+          "mediaKind": "video",
+          "fileName": "VideoKiNiemHe2026_KPVH (Có thể tải).mp4",
+          "mimeType": "video/mp4",
+          "size": 90690298
+        }
+      ],
+      "reactions": {
+        "like": 0,
+        "heart": 2
+      },
+      "legacyReactions": {
+        "like": 0,
+        "heart": 0
+      },
+      "reactionsByActor": {
+        "ADMIN": {
+          "type": "heart",
+          "name": "Tuổi trẻ Khu phố 9, phường Phú Thọ",
+          "username": "ADMIN",
+          "updatedAt": "2026-12-17T05:06:05.167Z"
+        },
+        "u:uacc-1797439369075-5280-4": {
+          "type": "heart",
+          "name": "Trương Minh Việt",
+          "username": "viettm@kp9",
+          "updatedAt": "2026-12-17T03:11:52.792Z"
+        }
+      },
+      "myReaction": "heart",
+      "comments": [
+        {
+          "id": "gsc_1797351850429_8ohg",
+          "authorName": "Tuổi trẻ Khu phố 9, phường Phú Thọ",
+          "authorAccountId": "",
+          "authorUsername": "",
+          "text": "Rất sôi động và ý nghĩa",
+          "createdAt": "2026-12-15T16:24:10.429Z",
+          "updatedAt": "2026-12-15T16:27:28.302Z"
+        },
+        {
+          "id": "gsc_1797484248846_qscb",
+          "authorName": "Trương Minh Việt",
+          "authorAccountId": "uacc-1797439369075-5280-4",
+          "authorUsername": "viettm@kp9",
+          "text": "Một Mùa hè yêu dấu \"Our beloved summer\" của 2026",
+          "createdAt": "2026-12-17T05:10:48.846Z",
+          "updatedAt": ""
+        }
+      ],
+      "createdAt": "2026-12-15T15:43:33.600Z",
+      "updatedAt": "2026-12-15T15:43:33.600Z"
+    }
+  ],
+  "socialProfile": {
+    "name": "Tuổi trẻ Khu phố 9, phường Phú Thọ",
+    "avatarDataUrl": "data:image/webp;base64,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"
+  },
+  "publicDoanCadres": [
+    {
+      "id": "dv-1793979228605",
+      "personKey": "p-079202004784-1793979228605",
+      "code": "ĐV0001",
+      "name": "Vương Diệu Khánh",
+      "role": "Bí thư",
+      "activityStatus": "Đang sinh hoạt",
+      "avatar": "assets/images/DoanVien.png"
+    },
+    {
+      "id": "dv-1793981039430",
+      "personKey": "p-079205012470-1793981039430",
+      "code": "ĐV0002",
+      "name": "Vũ Đình Nguyên",
+      "role": "Đoàn viên",
+      "activityStatus": "Đang sinh hoạt",
+      "avatar": "assets/images/DoanVien.png"
+    },
+    {
+      "id": "dv-1793981200682",
+      "personKey": "p-080205000389-1793981200682",
+      "code": "ĐV0003",
+      "name": "Lê Chí Thành",
+      "role": "Đoàn viên",
+      "activityStatus": "Đang sinh hoạt",
+      "avatar": "assets/images/DoanVien.png"
+    },
+    {
+      "id": "dv-1793981577212",
+      "personKey": "p-079307006465-1793981577212",
+      "code": "ĐV0004",
+      "name": "Dương Hồng Ngọc",
+      "role": "Đoàn viên",
+      "activityStatus": "Đang sinh hoạt",
+      "avatar": "assets/images/DoanVien.png"
+    },
+    {
+      "id": "dv-1796903669375",
+      "personKey": "p-079205012469-1796903669375",
+      "code": "ĐV0005",
+      "name": "Trương Minh Việt",
+      "role": "Phó bí thư",
+      "activityStatus": "Đang sinh hoạt",
+      "avatar": "assets/images/DoanVien.png"
+    }
+  ],
+  "publicHoiCadres": [
+    {
+      "id": "hv-sync-1793979228605-7724",
+      "personKey": "p-079202004784-1793979228605",
+      "code": "HV0001",
+      "name": "Vương Diệu Khánh",
+      "role": "Chi Hội trưởng",
+      "activityStatus": "Đang sinh hoạt",
+      "avatar": "assets/images/HoiVien.png"
+    },
+    {
+      "id": "hv-sync-1793981039430-6729",
+      "personKey": "p-079205012470-1793981039430",
+      "code": "HV0002",
+      "name": "Vũ Đình Nguyên",
+      "role": "Hội viên",
+      "activityStatus": "Đang sinh hoạt",
+      "avatar": "assets/images/HoiVien.png"
+    },
+    {
+      "id": "hv-sync-1793981200682-7392",
+      "personKey": "p-080205000389-1793981200682",
+      "code": "HV0003",
+      "name": "Lê Chí Thành",
+      "role": "Hội viên",
+      "activityStatus": "Đang sinh hoạt",
+      "avatar": "assets/images/HoiVien.png"
+    },
+    {
+      "id": "hv-sync-1793981577212-1731",
+      "personKey": "p-079307006465-1793981577212",
+      "code": "HV0004",
+      "name": "Dương Hồng Ngọc",
+      "role": "Hội viên",
+      "activityStatus": "Đang sinh hoạt",
+      "avatar": "assets/images/HoiVien.png"
+    },
+    {
+      "id": "hv-sync-1796903669375-3262",
+      "personKey": "p-079205012469-1796903669375",
+      "code": "HV0005",
+      "name": "Trương Minh Việt",
+      "role": "Chi hội Phó",
+      "activityStatus": "Đang sinh hoạt",
+      "avatar": "assets/images/HoiVien.png"
+    }
+  ]
+}

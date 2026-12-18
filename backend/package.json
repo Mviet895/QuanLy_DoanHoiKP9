@@ -1,0 +1,18 @@
+{
+  "name": "quanly-doanhoi-kp9-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend API bảo mật 3 tầng (Express + node:sqlite + AES-256-GCM + scrypt) cho Hệ thống Quản lý Chi đoàn - Chi hội KP9",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0"
+  }
+}
