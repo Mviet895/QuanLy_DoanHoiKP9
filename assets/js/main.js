@@ -861,6 +861,7 @@ function saveSongsToStorage(shouldBroadcast = true) {
       mp3Url: (s.mp3Url && !s.mp3Url.startsWith('blob:') && !s.mp3Url.startsWith('data:')) ? s.mp3Url : ''
     }));
     localStorage.setItem(KP_SONGS_STORAGE_KEY, JSON.stringify(cleanSongs));
+    markLocalPublicDataUpdated();
     if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && typeof scheduleServerCollectionSync === 'function') {
       scheduleServerCollectionSync('songs', cleanSongs);
     }
@@ -1215,9 +1216,17 @@ function normalizePoliticalTheory(val) {
 let userAccountsMemoryCache = null;
 let vaultPersistChain = Promise.resolve();
 const PUBLIC_CADRES_STORAGE_KEY = 'KP9_PUBLIC_CADRES_V1';
+const PUBLIC_DATA_LOCAL_TS_KEY = 'KP9_LOCAL_PUBLIC_UPDATED_AT';
 let publicDoanCadresCache = [];
 let publicHoiCadresCache = [];
 let staticPublicDataLoaded = false;
+
+function markLocalPublicDataUpdated() {
+  if (typeof window === 'undefined' || isUserPortalMode()) return;
+  try {
+    localStorage.setItem(PUBLIC_DATA_LOCAL_TS_KEY, String(Date.now()));
+  } catch (e) {}
+}
 
 function syncPublicCadresToLocalStorage() {
   if (typeof window === 'undefined' || window.KP9_SERVER_MODE || isUserPortalMode()) return;
@@ -1238,6 +1247,7 @@ function syncPublicCadresToLocalStorage() {
       hoi: (Array.isArray(hoiMembers) ? hoiMembers : []).map((m) => pick(m, 'assets/images/HoiVien.png'))
     };
     localStorage.setItem(PUBLIC_CADRES_STORAGE_KEY, JSON.stringify(payload));
+    markLocalPublicDataUpdated();
   } catch (e) {}
 }
 
@@ -6299,6 +6309,7 @@ function saveWardDocsMetaList(list) {
   try {
     const clean = Array.isArray(list) ? list : [];
     localStorage.setItem(WARD_DOCS_STORAGE_KEY, JSON.stringify(clean));
+    markLocalPublicDataUpdated();
     if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && typeof scheduleServerCollectionSync === 'function') {
       scheduleServerCollectionSync('ward_docs', clean);
     }
@@ -6992,6 +7003,7 @@ function saveCalendarEventsList(list) {
   try {
     const clean = Array.isArray(list) ? list : [];
     localStorage.setItem(CALENDAR_EVENTS_STORAGE_KEY, JSON.stringify(clean));
+    markLocalPublicDataUpdated();
     if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && typeof scheduleServerCollectionSync === 'function') {
       scheduleServerCollectionSync('calendar_events', clean);
     }
@@ -9014,6 +9026,7 @@ function saveCadreTermInfo(termObj) {
       termPeriod: (termObj.termPeriod || '2026 - 2027').trim()
     };
     localStorage.setItem(DOAN_CADRES_TERM_STORAGE_KEY, JSON.stringify(clean));
+    markLocalPublicDataUpdated();
     if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && typeof scheduleServerCollectionSync === 'function') {
       scheduleServerCollectionSync('cadre_term', clean);
     }
@@ -10981,6 +10994,63 @@ async function buildPublicDataJsonPayload() {
     )
   );
 
+  const embeddedMedia = { wardDocFiles: [], calendarImages: [], socialMedia: [] };
+  try {
+    const docDb = await openWardDocsFileDb();
+    if (docDb) {
+      const docRows = await readAllFromIndexedDbStore(docDb, WARD_DOCS_STORE_NAME);
+      for (const row of docRows) {
+        const rec = row.value;
+        if (!rec?.buffer || rec.buffer.byteLength > 2 * 1024 * 1024) continue;
+        const blob = new Blob([rec.buffer], { type: rec.type || 'application/octet-stream' });
+        embeddedMedia.wardDocFiles.push({
+          docId: String(row.key),
+          name: rec.name || 'attachment',
+          type: rec.type || 'application/octet-stream',
+          size: rec.size || blob.size,
+          dataUrl: await blobToDataUrl(blob)
+        });
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const calDb = await openCalendarMediaDb();
+    if (calDb) {
+      const imgRows = await readAllFromIndexedDbStore(calDb, CALENDAR_IMAGES_STORE_NAME);
+      for (const row of imgRows) {
+        const rec = row.value;
+        if (!(rec?.blob instanceof Blob) || rec.blob.size > 1.5 * 1024 * 1024) continue;
+        embeddedMedia.calendarImages.push({
+          eventId: String(row.key),
+          fileName: rec.fileName || 'event.webp',
+          fileType: rec.fileType || rec.blob.type || 'image/jpeg',
+          fileSize: rec.fileSize || rec.blob.size,
+          dataUrl: await blobToDataUrl(rec.blob)
+        });
+      }
+    }
+  } catch (e) {}
+
+  try {
+    const gsDb = await openGreenSocialMediaDb();
+    if (gsDb) {
+      const mediaRows = await readAllFromIndexedDbStore(gsDb, GREEN_SOCIAL_MEDIA_STORE);
+      for (const row of mediaRows) {
+        const rec = row.value;
+        if (!(rec?.blob instanceof Blob) || rec.mediaKind === 'video' || rec.blob.size > 1.5 * 1024 * 1024) continue;
+        embeddedMedia.socialMedia.push({
+          id: String(row.key),
+          fileName: rec.fileName || 'social.webp',
+          mimeType: rec.mimeType || rec.blob.type || 'image/jpeg',
+          size: rec.size || rec.blob.size,
+          mediaKind: 'image',
+          dataUrl: await blobToDataUrl(rec.blob)
+        });
+      }
+    }
+  } catch (e) {}
+
   return {
     type: 'KP9_PUBLIC_DATA',
     version: '1.0',
@@ -10992,11 +11062,31 @@ async function buildPublicDataJsonPayload() {
     socialPosts: readGreenSocialPosts(),
     socialProfile: readGreenSocialProfile(),
     publicDoanCadres,
-    publicHoiCadres
+    publicHoiCadres,
+    embeddedMedia
   };
 }
 
-function applyPublicDataPayload(payload, { persistToServer = false } = {}) {
+function mergePublicCadresPreservingLocalAvatars(incomingList, localList, defaultAvatar) {
+  const localMap = new Map();
+  (Array.isArray(localList) ? localList : []).forEach((m) => {
+    if (m?.id) localMap.set(m.id, m.avatar);
+    if (m?.personKey) localMap.set(m.personKey, m.avatar);
+  });
+  return incomingList.map((m) => {
+    const curAv = String(m?.avatar || '').trim();
+    const isDefault = !curAv || curAv === defaultAvatar || curAv.endsWith('/DoanVien.png') || curAv.endsWith('/HoiVien.png');
+    if (isDefault) {
+      const prevAv = localMap.get(m.id) || localMap.get(m.personKey) || '';
+      if (prevAv && (prevAv.startsWith(IDB_AVATAR_PREFIX) || prevAv.startsWith('data:image/'))) {
+        return { ...m, avatar: prevAv };
+      }
+    }
+    return m;
+  });
+}
+
+async function applyPublicDataPayload(payload, { persistToServer = false } = {}) {
   if (!payload || typeof payload !== 'object') return false;
 
   if (Array.isArray(payload.wardDocs)) {
@@ -11050,11 +11140,71 @@ function applyPublicDataPayload(payload, { persistToServer = false } = {}) {
     }
   }
 
+  const localSavedCadres = readJsonLocalStorageSafe(PUBLIC_CADRES_STORAGE_KEY, null);
   if (Array.isArray(payload.publicDoanCadres)) {
-    publicDoanCadresCache = payload.publicDoanCadres;
+    publicDoanCadresCache = mergePublicCadresPreservingLocalAvatars(
+      payload.publicDoanCadres,
+      localSavedCadres?.doan,
+      'assets/images/DoanVien.png'
+    );
   }
   if (Array.isArray(payload.publicHoiCadres)) {
-    publicHoiCadresCache = payload.publicHoiCadres;
+    publicHoiCadresCache = mergePublicCadresPreservingLocalAvatars(
+      payload.publicHoiCadres,
+      localSavedCadres?.hoi,
+      'assets/images/HoiVien.png'
+    );
+  }
+
+  const emb = payload.embeddedMedia;
+  if (emb && typeof emb === 'object') {
+    try {
+      if (Array.isArray(emb.wardDocFiles) && emb.wardDocFiles.length > 0) {
+        const docDb = await openWardDocsFileDb();
+        for (const item of emb.wardDocFiles) {
+          const blob = dataUrlToBlob(item.dataUrl);
+          if (!blob || !item.docId) continue;
+          const buffer = await blob.arrayBuffer();
+          await putIndexedDbRecord(docDb, WARD_DOCS_STORE_NAME, {
+            name: item.name || 'attachment',
+            type: item.type || blob.type || 'application/octet-stream',
+            size: item.size || buffer.byteLength,
+            buffer
+          }, String(item.docId));
+        }
+      }
+      if (Array.isArray(emb.calendarImages) && emb.calendarImages.length > 0) {
+        const calDb = await openCalendarMediaDb();
+        for (const item of emb.calendarImages) {
+          const blob = dataUrlToBlob(item.dataUrl);
+          if (!blob || !item.eventId) continue;
+          await putIndexedDbRecord(calDb, CALENDAR_IMAGES_STORE_NAME, {
+            eventId: String(item.eventId),
+            fileName: item.fileName || 'event.webp',
+            fileType: item.fileType || blob.type || 'image/jpeg',
+            fileSize: item.fileSize || blob.size,
+            blob,
+            updatedAt: Date.now()
+          });
+        }
+      }
+      if (Array.isArray(emb.socialMedia) && emb.socialMedia.length > 0) {
+        const gsDb = await openGreenSocialMediaDb();
+        for (const item of emb.socialMedia) {
+          const blob = dataUrlToBlob(item.dataUrl);
+          if (!blob || !item.id) continue;
+          await putIndexedDbRecord(gsDb, GREEN_SOCIAL_MEDIA_STORE, {
+            id: String(item.id),
+            blob,
+            fileName: item.fileName || 'social.webp',
+            mimeType: item.mimeType || blob.type || 'image/jpeg',
+            size: item.size || blob.size,
+            mediaKind: 'image',
+            updatedAt: new Date().toISOString()
+          });
+        }
+      }
+    } catch (e) {}
   }
 
   return true;
@@ -11069,7 +11219,15 @@ async function loadPublicDataJsonIfStatic() {
     if (!res.ok) return false;
     const parsed = await res.json();
     if (!parsed || typeof parsed !== 'object') return false;
-    const applied = applyPublicDataPayload(parsed, { persistToServer: false });
+
+    const localUpdatedTs = Number(localStorage.getItem(PUBLIC_DATA_LOCAL_TS_KEY) || 0);
+    const remoteExportedTs = Date.parse(parsed.exportedAt || '') || 0;
+    if (localUpdatedTs > 0 && (!remoteExportedTs || localUpdatedTs > remoteExportedTs)) {
+      hydratePublicCadresFromLocalStorageIfNeeded();
+      return true;
+    }
+
+    const applied = await applyPublicDataPayload(parsed, { persistToServer: false });
     if (applied) {
       staticPublicDataLoaded = true;
     }
@@ -11114,7 +11272,7 @@ function handleImportPublicDataJsonFile(input) {
   if (!file) return;
 
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     try {
       const parsed = JSON.parse(String(reader.result || ''));
       const isPublicPayload = Boolean(
@@ -11150,8 +11308,9 @@ function handleImportPublicDataJsonFile(input) {
         return;
       }
 
-      applyPublicDataPayload(parsed, { persistToServer: true });
+      await applyPublicDataPayload(parsed, { persistToServer: true });
       renderAllViews();
+      await restorePersistedMemberAvatars();
       appendSecurityAuditLog('IMPORT_PUBLIC_DATA_JSON', `Nhập data.json công khai từ "${file.name}"`);
       showToast('Đã nạp lại dữ liệu công khai từ data.json thành công!', 'success');
     } catch (err) {
@@ -11544,6 +11703,7 @@ function saveGreenSocialProfile(profile) {
   };
   try {
     localStorage.setItem(GREEN_SOCIAL_PROFILE_KEY, JSON.stringify(clean));
+    markLocalPublicDataUpdated();
     if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && typeof scheduleServerCollectionSync === 'function') {
       scheduleServerCollectionSync('social_profile', clean);
     }
@@ -11899,6 +12059,7 @@ function readGreenSocialPosts() {
 function saveGreenSocialPosts(posts) {
   try {
     localStorage.setItem(GREEN_SOCIAL_POSTS_KEY, JSON.stringify(posts));
+    markLocalPublicDataUpdated();
     if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && typeof scheduleServerCollectionSync === 'function') {
       scheduleServerCollectionSync('social_posts', posts);
     }
@@ -13156,7 +13317,7 @@ async function handleSocialProfileAvatarSelect(inputEl) {
   }
 
   const reader = new FileReader();
-  reader.onload = () => {
+  reader.onload = async () => {
     const rawDataUrl = String(reader.result || '');
     const img = new Image();
     img.onload = () => {
