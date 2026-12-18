@@ -173,6 +173,63 @@
     return requestJson('api/admin/audit-logs', { method: 'GET' });
   }
 
+  async function uploadAdminMedia(category, id, blobOrFile, fileName) {
+    if (!blobOrFile) return { ok: false, error: 'Thiếu dữ liệu tệp.' };
+    try {
+      const res = await global.fetch(
+        `api/admin/media/${encodeURIComponent(category)}/${encodeURIComponent(id)}`,
+        {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/octet-stream',
+            'X-File-Name': encodeURIComponent(String(fileName || blobOrFile.name || 'file')),
+            'X-Mime-Type': String(blobOrFile.type || 'application/octet-stream')
+          },
+          body: blobOrFile
+        }
+      );
+      let payload = null;
+      try { payload = await res.json(); } catch (e) {}
+      if (!res.ok) {
+        return { ok: false, status: res.status, error: payload?.error || `HTTP ${res.status}` };
+      }
+      return payload || { ok: true };
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Lỗi kết nối khi tải tệp lên máy chủ.' };
+    }
+  }
+
+  async function deleteAdminMedia(category, id) {
+    return requestJson(`api/admin/media/${encodeURIComponent(category)}/${encodeURIComponent(id)}`, {
+      method: 'DELETE'
+    });
+  }
+
+  async function fetchServerMediaBlob(category, id) {
+    try {
+      const res = await global.fetch(
+        `api/media/${encodeURIComponent(category)}/${encodeURIComponent(id)}`,
+        { method: 'GET', credentials: 'same-origin' }
+      );
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      let fileName = 'file';
+      try {
+        fileName = decodeURIComponent(res.headers.get('x-file-name') || 'file');
+      } catch (e) {}
+      const mimeType = res.headers.get('content-type') || blob.type || 'application/octet-stream';
+      return {
+        blob,
+        fileName,
+        mimeType,
+        size: blob.size
+      };
+    } catch (err) {
+      return null;
+    }
+  }
+
   global.KP9_API = Object.freeze({
     detectServerMode,
     login,
@@ -192,6 +249,9 @@
     recoverAdminUserAccount,
     deleteAdminUserAccount,
     saveAdminCollection,
-    getAdminAuditLogs
+    getAdminAuditLogs,
+    uploadAdminMedia,
+    deleteAdminMedia,
+    fetchServerMediaBlob
   });
 })(window);

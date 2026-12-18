@@ -96,6 +96,17 @@ db.exec(`
     ip_address TEXT DEFAULT ''
   );
 
+  CREATE TABLE IF NOT EXISTS media_files (
+    category TEXT NOT NULL,
+    id TEXT NOT NULL,
+    file_name TEXT DEFAULT '',
+    mime_type TEXT NOT NULL DEFAULT 'application/octet-stream',
+    size INTEGER NOT NULL DEFAULT 0,
+    data_blob BLOB NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (category, id)
+  );
+
   CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
   CREATE INDEX IF NOT EXISTS idx_members_org_sort ON members(org_type, sort_order);
   CREATE INDEX IF NOT EXISTS idx_members_person_key ON members(person_key);

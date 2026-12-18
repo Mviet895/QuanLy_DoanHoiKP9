@@ -46,7 +46,7 @@ function createApp() {
     next();
   });
 
-  app.use(express.json({ limit: '15mb' }));
+  app.use(express.json({ limit: '50mb' }));
   app.use(cookieParser());
 
   // Block direct static access to sensitive directories/files
@@ -79,6 +79,10 @@ function createApp() {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/me', meRoutes);
+  app.use('/api/media', (req, res, next) => {
+    req.url = '/media' + req.url;
+    meRoutes(req, res, next);
+  });
   app.use('/api/admin', adminRoutes);
 
   app.use(express.static(ROOT_DIR, {

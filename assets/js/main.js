@@ -600,7 +600,18 @@ function cacheAvatarObjectUrl(ref, blob) {
 async function persistAvatarBlobForMember(blob, fileName = 'portrait.webp', seedHint = '') {
   const ref = makeAvatarRefKey(seedHint);
   const saved = await saveAvatarBlobToDb(ref, blob, fileName);
+  if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && window.KP9_API?.uploadAdminMedia) {
+    const mediaId = ref.slice(IDB_AVATAR_PREFIX.length);
+    const upRes = await window.KP9_API.uploadAdminMedia('avatars', mediaId, blob, fileName);
+    if (!upRes || !upRes.ok) {
+      if (typeof handleServerWriteResult === 'function') handleServerWriteResult(upRes, 'ảnh chân dung');
+    }
+  }
   if (saved) {
+    cacheAvatarObjectUrl(ref, blob);
+    return ref;
+  }
+  if (typeof window !== 'undefined' && window.KP9_SERVER_MODE) {
     cacheAvatarObjectUrl(ref, blob);
     return ref;
   }
@@ -643,6 +654,14 @@ async function restorePersistedMemberAvatars() {
         if (rec && rec.blob) {
           cacheAvatarObjectUrl(av, rec.blob);
           hydrated = true;
+        } else if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && window.KP9_API?.fetchServerMediaBlob) {
+          const mediaId = av.slice(IDB_AVATAR_PREFIX.length);
+          const remote = await window.KP9_API.fetchServerMediaBlob('avatars', mediaId);
+          if (remote && remote.blob) {
+            await saveAvatarBlobToDb(av, remote.blob, remote.fileName || 'portrait.webp');
+            cacheAvatarObjectUrl(av, remote.blob);
+            hydrated = true;
+          }
         }
       }
     }
@@ -739,14 +758,24 @@ async function deleteAudioRecordFromDb(dbName, songId) {
 }
 
 async function saveAudioBlobToDb(songId, fileOrBlob, fileName, customUpdatedAt) {
+  const resolvedName = fileName || (fileOrBlob && fileOrBlob.name) || 'custom_song.mp3';
   const record = {
     blob: fileOrBlob,
-    fileName: fileName || (fileOrBlob && fileOrBlob.name) || 'custom_song.mp3',
+    fileName: resolvedName,
     mimeType: (fileOrBlob && fileOrBlob.type) || 'audio/mpeg',
     size: fileOrBlob ? fileOrBlob.size : 0,
     updatedAt: customUpdatedAt || Date.now()
   };
-  return putAudioRecordToDb(AUDIO_DB_NAME, songId, record);
+  const localOk = await putAudioRecordToDb(AUDIO_DB_NAME, songId, record);
+  if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && window.KP9_API?.uploadAdminMedia) {
+    const upRes = await window.KP9_API.uploadAdminMedia('songs', songId, fileOrBlob, resolvedName);
+    if (!upRes || !upRes.ok) {
+      if (typeof handleServerWriteResult === 'function') handleServerWriteResult(upRes, 'tệp MP3 bài hát');
+      return false;
+    }
+    return true;
+  }
+  return localOk;
 }
 
 async function getAudioBlobFromDb(songId) {
@@ -757,6 +786,20 @@ async function getAudioBlobFromDb(songId) {
     putAudioRecordToDb(AUDIO_DB_NAME, songId, legacy);
     return legacy;
   }
+  if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && window.KP9_API?.fetchServerMediaBlob) {
+    const remote = await window.KP9_API.fetchServerMediaBlob('songs', songId);
+    if (remote && remote.blob) {
+      const record = {
+        blob: remote.blob,
+        fileName: remote.fileName || 'custom_song.mp3',
+        mimeType: remote.mimeType || 'audio/mpeg',
+        size: remote.size || remote.blob.size,
+        updatedAt: Date.now()
+      };
+      putAudioRecordToDb(AUDIO_DB_NAME, songId, record);
+      return record;
+    }
+  }
   return null;
 }
 
@@ -765,6 +808,9 @@ async function deleteAudioBlobFromDb(songId) {
     deleteAudioRecordFromDb(AUDIO_DB_NAME, songId),
     deleteAudioRecordFromDb(LEGACY_AUDIO_DB_NAME, songId)
   ]);
+  if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && window.KP9_API?.deleteAdminMedia) {
+    await window.KP9_API.deleteAdminMedia('songs', songId).catch(() => {});
+  }
   return Boolean(r1 || r2);
 }
 
@@ -992,6 +1038,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderDoanCadresView();
   await restorePersistedMemberAvatars();
   await restorePersistedSongAudios();
+
+  window.addEventListener('beforeunload', (e) => {
+    if (
+      window.KP9_SERVER_MODE &&
+      (serverRosterSyncTimer || serverAccountsSyncTimer || serverCollectionSyncTimers.size > 0)
+    ) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
 
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.nav-dropdown')) {
@@ -1222,6 +1278,21 @@ async function loadServerPortalDataAfterAuth(roleLabel) {
   return true;
 }
 
+function handleServerWriteResult(res, contextLabel = 'dữ liệu') {
+  if (res && res.ok) return true;
+  if (res && res.status === 401) {
+    showToast('⚠️ Phiên làm việc trên máy chủ đã hết hạn. Vui lòng đăng nhập lại để lưu thay đổi!', 'danger');
+    clearUnifiedSession();
+    const appEl = document.getElementById('app-screen');
+    const loginEl = document.getElementById('login-screen');
+    if (appEl) appEl.style.display = 'none';
+    if (loginEl) loginEl.style.display = 'flex';
+    return false;
+  }
+  showToast(res?.error || `Không thể đồng bộ ${contextLabel} lên máy chủ!`, 'danger');
+  return false;
+}
+
 function scheduleServerRosterSync() {
   if (!window.KP9_SERVER_MODE || isUserPortalMode() || !window.KP9_API?.saveAdminRoster) return;
   if (serverRosterSyncTimer) clearTimeout(serverRosterSyncTimer);
@@ -1229,8 +1300,9 @@ function scheduleServerRosterSync() {
   const hoiSnapshot = JSON.parse(JSON.stringify(hoiMembers));
   serverRosterSyncTimer = setTimeout(async () => {
     serverRosterSyncTimer = null;
-    await window.KP9_API.saveAdminRoster(doanSnapshot, hoiSnapshot);
-  }, 180);
+    const res = await window.KP9_API.saveAdminRoster(doanSnapshot, hoiSnapshot);
+    handleServerWriteResult(res, 'danh sách Đoàn viên – Hội viên');
+  }, 40);
 }
 
 function scheduleServerAccountsSync() {
@@ -1244,21 +1316,20 @@ function scheduleServerAccountsSync() {
       newRawPassword: pendingServerRawPasswords.get(acc.id) || ''
     }));
     const res = await window.KP9_API.syncAdminUserAccounts(payload);
-    if (res && res.ok) {
-      pendingServerRawPasswords.clear();
-      if (Array.isArray(res.accounts)) {
-        userAccountsMemoryCache = res.accounts.map(normalizeUserAccountRecord).filter(Boolean);
-      }
-      if (Array.isArray(res.issuedCredentials)) {
-        res.issuedCredentials.forEach((item) => {
-          if (item?.id && item?.password) {
-            oneTimeVisibleUserPasswords.set(item.id, item.password);
-          }
-        });
-      }
-      renderUserAccountsView();
+    if (!handleServerWriteResult(res, 'tài khoản USER')) return;
+    pendingServerRawPasswords.clear();
+    if (Array.isArray(res.accounts)) {
+      userAccountsMemoryCache = res.accounts.map(normalizeUserAccountRecord).filter(Boolean);
     }
-  }, 180);
+    if (Array.isArray(res.issuedCredentials)) {
+      res.issuedCredentials.forEach((item) => {
+        if (item?.id && item?.password) {
+          oneTimeVisibleUserPasswords.set(item.id, item.password);
+        }
+      });
+    }
+    renderUserAccountsView();
+  }, 40);
 }
 
 function scheduleServerCollectionSync(key, value) {
@@ -1266,15 +1337,17 @@ function scheduleServerCollectionSync(key, value) {
   if (serverCollectionSyncTimers.has(key)) {
     clearTimeout(serverCollectionSyncTimers.get(key));
   }
-  const snapshot = JSON.parse(JSON.stringify(value));
+  const snapshot = value === undefined ? null : JSON.parse(JSON.stringify(value));
   const timer = setTimeout(async () => {
     serverCollectionSyncTimers.delete(key);
+    let res = null;
     if (isUserPortalMode() && key === 'social_posts') {
-      await window.KP9_API.saveSocialPostsAsUser(snapshot);
+      res = await window.KP9_API.saveSocialPostsAsUser(snapshot);
     } else if (!isUserPortalMode()) {
-      await window.KP9_API.saveAdminCollection(key, snapshot);
+      res = await window.KP9_API.saveAdminCollection(key, snapshot);
     }
-  }, 180);
+    if (res) handleServerWriteResult(res, `mục ${key}`);
+  }, 40);
   serverCollectionSyncTimers.set(key, timer);
 }
 
@@ -1425,7 +1498,13 @@ async function loadSensitiveVaultFromStorage() {
   autoSyncMemberCodes('doan');
   autoSyncMemberCodes('hoi');
   if (!isUserPortalMode()) {
+    if (mergeUserAuthIndexIntoAdminAccounts({ persist: false })) {
+      shouldMigrateEncryption = true;
+    }
     syncMemberUserAccountsWithRoster({ silent: true });
+    if (Array.isArray(userAccountsMemoryCache)) {
+      syncUserAuthIndexToLocalStorage(userAccountsMemoryCache);
+    }
   }
   await restorePersistedMemberAvatars();
   if (shouldMigrateEncryption || window.KP9_VAULT.isUnlocked()) {
@@ -5688,6 +5767,9 @@ function configureExportHeader(type) {
 
   if (!parentPrompt.trim()) {
     try { localStorage.removeItem(getExportHeaderStorageKey(type)); } catch (e) {}
+    if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode()) {
+      scheduleServerCollectionSync(isDoan ? 'export_header_doan' : 'export_header_hoi', null);
+    }
     showToast('Đã khôi phục tiêu đề xuất mặc định của Khu phố 9!', 'warning');
     return;
   }
@@ -5702,13 +5784,17 @@ function configureExportHeader(type) {
   const localityPrompt = window.prompt('Nhập địa danh hiển thị trước ngày tháng (VD: Phú Thọ):', suggestedLocality);
   if (localityPrompt === null) return;
 
+  const headerCfg = {
+    parentUnit: parentPrompt.trim(),
+    subUnit: subPrompt.trim() || current.subUnit,
+    locality: localityPrompt.trim() || suggestedLocality
+  };
   try {
-    localStorage.setItem(getExportHeaderStorageKey(type), JSON.stringify({
-      parentUnit: parentPrompt.trim(),
-      subUnit: subPrompt.trim() || current.subUnit,
-      locality: localityPrompt.trim() || suggestedLocality
-    }));
+    localStorage.setItem(getExportHeaderStorageKey(type), JSON.stringify(headerCfg));
   } catch (e) {}
+  if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode()) {
+    scheduleServerCollectionSync(isDoan ? 'export_header_doan' : 'export_header_hoi', headerCfg);
+  }
   showToast('Đã lưu tiêu đề đơn vị khi xuất file!', 'success');
 }
 
@@ -6018,8 +6104,15 @@ function openWardDocsFileDb() {
 async function saveWardDocFileRecord(docId, fileObj) {
   if (!fileObj) return false;
   try {
+    if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && window.KP9_API?.uploadAdminMedia) {
+      const upRes = await window.KP9_API.uploadAdminMedia('ward_docs', docId, fileObj, fileObj.name || 'attachment');
+      if (!upRes || !upRes.ok) {
+        handleServerWriteResult(upRes, 'tệp công văn đính kèm');
+        return false;
+      }
+    }
     const db = await openWardDocsFileDb();
-    if (!db) return false;
+    if (!db) return Boolean(window.KP9_SERVER_MODE);
     const buffer = await fileObj.arrayBuffer();
     const record = {
       name: fileObj.name,
@@ -6031,7 +6124,7 @@ async function saveWardDocFileRecord(docId, fileObj) {
       const tx = db.transaction(WARD_DOCS_STORE_NAME, 'readwrite');
       tx.objectStore(WARD_DOCS_STORE_NAME).put(record, docId);
       tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
+      tx.onerror = () => resolve(Boolean(window.KP9_SERVER_MODE));
     });
   } catch (e) {
     return false;
@@ -6041,13 +6134,33 @@ async function saveWardDocFileRecord(docId, fileObj) {
 async function getWardDocFileRecord(docId) {
   try {
     const db = await openWardDocsFileDb();
-    if (!db) return null;
-    return new Promise((resolve) => {
-      const tx = db.transaction(WARD_DOCS_STORE_NAME, 'readonly');
-      const req = tx.objectStore(WARD_DOCS_STORE_NAME).get(docId);
-      req.onsuccess = (e) => resolve(e.target.result || null);
-      req.onerror = () => resolve(null);
-    });
+    if (db) {
+      const localRec = await new Promise((resolve) => {
+        const tx = db.transaction(WARD_DOCS_STORE_NAME, 'readonly');
+        const req = tx.objectStore(WARD_DOCS_STORE_NAME).get(docId);
+        req.onsuccess = (e) => resolve(e.target.result || null);
+        req.onerror = () => resolve(null);
+      });
+      if (localRec) return localRec;
+    }
+    if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && window.KP9_API?.fetchServerMediaBlob) {
+      const remote = await window.KP9_API.fetchServerMediaBlob('ward_docs', docId);
+      if (remote && remote.blob) {
+        const buffer = await remote.blob.arrayBuffer();
+        const rec = {
+          name: remote.fileName || 'attachment',
+          type: remote.mimeType || 'application/octet-stream',
+          size: remote.size || buffer.byteLength,
+          buffer
+        };
+        if (db) {
+          const tx = db.transaction(WARD_DOCS_STORE_NAME, 'readwrite');
+          tx.objectStore(WARD_DOCS_STORE_NAME).put(rec, docId);
+        }
+        return rec;
+      }
+    }
+    return null;
   } catch (e) {
     return null;
   }
@@ -6055,8 +6168,11 @@ async function getWardDocFileRecord(docId) {
 
 async function deleteWardDocFileRecord(docId) {
   try {
+    if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && window.KP9_API?.deleteAdminMedia) {
+      await window.KP9_API.deleteAdminMedia('ward_docs', docId).catch(() => {});
+    }
     const db = await openWardDocsFileDb();
-    if (!db) return false;
+    if (!db) return Boolean(window.KP9_SERVER_MODE);
     return new Promise((resolve) => {
       const tx = db.transaction(WARD_DOCS_STORE_NAME, 'readwrite');
       tx.objectStore(WARD_DOCS_STORE_NAME).delete(docId);
@@ -6699,8 +6815,20 @@ function openCalendarMediaDb() {
   });
 }
 
+function getServerCalendarMediaCategory(storeName) {
+  return storeName === CALENDAR_TRAILERS_STORE_NAME ? 'calendar_trailers' : 'calendar_images';
+}
+
 async function saveCalendarMediaRecord(storeName, eventId, fileObj) {
   try {
+    if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && window.KP9_API?.uploadAdminMedia) {
+      const category = getServerCalendarMediaCategory(storeName);
+      const upRes = await window.KP9_API.uploadAdminMedia(category, eventId, fileObj, fileObj.name || 'media');
+      if (!upRes || !upRes.ok) {
+        handleServerWriteResult(upRes, 'tệp media lịch hoạt động');
+        return false;
+      }
+    }
     const db = await openCalendarMediaDb();
     return await new Promise((resolve) => {
       const tx = db.transaction(storeName, 'readwrite');
@@ -6713,23 +6841,43 @@ async function saveCalendarMediaRecord(storeName, eventId, fileObj) {
         updatedAt: Date.now()
       });
       tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
+      tx.onerror = () => resolve(Boolean(window.KP9_SERVER_MODE));
     });
   } catch (err) {
     console.warn('Lỗi lưu media sự kiện vào IndexedDB:', err);
-    return false;
+    return Boolean(window.KP9_SERVER_MODE);
   }
 }
 
 async function getCalendarMediaRecord(storeName, eventId) {
   try {
     const db = await openCalendarMediaDb();
-    return await new Promise((resolve) => {
+    const localRec = await new Promise((resolve) => {
       const tx = db.transaction(storeName, 'readonly');
       const req = tx.objectStore(storeName).get(eventId);
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => resolve(null);
     });
+    if (localRec) return localRec;
+
+    if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && window.KP9_API?.fetchServerMediaBlob) {
+      const category = getServerCalendarMediaCategory(storeName);
+      const remote = await window.KP9_API.fetchServerMediaBlob(category, eventId);
+      if (remote && remote.blob) {
+        const rec = {
+          eventId,
+          fileName: remote.fileName || 'media',
+          fileType: remote.mimeType || remote.blob.type || '',
+          fileSize: remote.size || remote.blob.size,
+          blob: remote.blob,
+          updatedAt: Date.now()
+        };
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(rec);
+        return rec;
+      }
+    }
+    return null;
   } catch (err) {
     return null;
   }
@@ -6737,6 +6885,10 @@ async function getCalendarMediaRecord(storeName, eventId) {
 
 async function deleteCalendarMediaRecord(storeName, eventId) {
   try {
+    if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && window.KP9_API?.deleteAdminMedia) {
+      const category = getServerCalendarMediaCategory(storeName);
+      await window.KP9_API.deleteAdminMedia(category, eventId).catch(() => {});
+    }
     const db = await openCalendarMediaDb();
     return await new Promise((resolve) => {
       const tx = db.transaction(storeName, 'readwrite');
@@ -11471,8 +11623,18 @@ function openGreenSocialMediaDb() {
 }
 
 async function saveSocialMediaBlobToDb(id, blob, meta = {}) {
+  if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && window.KP9_API?.uploadAdminMedia) {
+    const upRes = await window.KP9_API.uploadAdminMedia('social_media', id, blob, meta.fileName || 'social-media');
+    if (!upRes || !upRes.ok) {
+      handleServerWriteResult(upRes, 'ảnh/video bảng tin');
+      throw new Error(upRes?.error || 'Không thể tải tệp media lên máy chủ.');
+    }
+  }
   const db = await openGreenSocialMediaDb();
-  if (!db) throw new Error('Trình duyệt không hỗ trợ IndexedDB để lưu ảnh/video.');
+  if (!db) {
+    if (window.KP9_SERVER_MODE) return true;
+    throw new Error('Trình duyệt không hỗ trợ IndexedDB để lưu ảnh/video.');
+  }
   return new Promise((resolve, reject) => {
     try {
       const tx = db.transaction([GREEN_SOCIAL_MEDIA_STORE], 'readwrite');
@@ -11497,24 +11659,52 @@ async function saveSocialMediaBlobToDb(id, blob, meta = {}) {
 async function getSocialMediaRecordFromDb(id) {
   if (!id) return null;
   const db = await openGreenSocialMediaDb();
-  if (!db) return null;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction([GREEN_SOCIAL_MEDIA_STORE], 'readonly');
-      const store = tx.objectStore(GREEN_SOCIAL_MEDIA_STORE);
-      const req = store.get(id);
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => resolve(null);
-    } catch (err) {
-      resolve(null);
+  if (db) {
+    const localRec = await new Promise((resolve) => {
+      try {
+        const tx = db.transaction([GREEN_SOCIAL_MEDIA_STORE], 'readonly');
+        const store = tx.objectStore(GREEN_SOCIAL_MEDIA_STORE);
+        const req = store.get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (err) {
+        resolve(null);
+      }
+    });
+    if (localRec) return localRec;
+  }
+
+  if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && window.KP9_API?.fetchServerMediaBlob) {
+    const remote = await window.KP9_API.fetchServerMediaBlob('social_media', id);
+    if (remote && remote.blob) {
+      const rec = {
+        id,
+        blob: remote.blob,
+        fileName: remote.fileName || 'social-media',
+        mimeType: remote.mimeType || remote.blob.type || '',
+        size: remote.size || remote.blob.size,
+        mediaKind: String(remote.mimeType || '').startsWith('video/') ? 'video' : 'image',
+        updatedAt: new Date().toISOString()
+      };
+      if (db) {
+        try {
+          const tx = db.transaction([GREEN_SOCIAL_MEDIA_STORE], 'readwrite');
+          tx.objectStore(GREEN_SOCIAL_MEDIA_STORE).put(rec);
+        } catch (e) {}
+      }
+      return rec;
     }
-  });
+  }
+  return null;
 }
 
 async function deleteSocialMediaBlobFromDb(id) {
   if (!id) return;
+  if (typeof window !== 'undefined' && window.KP9_SERVER_MODE && !isUserPortalMode() && window.KP9_API?.deleteAdminMedia) {
+    await window.KP9_API.deleteAdminMedia('social_media', id).catch(() => {});
+  }
   const db = await openGreenSocialMediaDb();
-  if (!db) return;
+  if (!db) return Boolean(window.KP9_SERVER_MODE);
   return new Promise((resolve) => {
     try {
       const tx = db.transaction([GREEN_SOCIAL_MEDIA_STORE], 'readwrite');
@@ -13096,8 +13286,74 @@ function initGreenSocialModals() {
 // - Hỗ trợ Thêm / Sửa / Xóa & Khôi phục Username / Mật khẩu / Cả hai
 // ==========================================================================
 const USER_ACCOUNTS_STORAGE_KEY = 'QLDV_USER_ACCOUNTS_V1';
+const USER_AUTH_INDEX_KEY = 'KP9_USER_AUTH_INDEX_V1';
 // Chỉ giữ mật khẩu vừa tạo/cấp lại tạm thời trong RAM phiên ADMIN hiện tại (không lưu plaintext vào localStorage)
 const oneTimeVisibleUserPasswords = new Map();
+
+function syncUserAuthIndexToLocalStorage(list) {
+  if (typeof window === 'undefined' || window.KP9_SERVER_MODE) return;
+  try {
+    const indexList = (Array.isArray(list) ? list : [])
+      .map(normalizeUserAccountRecord)
+      .filter(Boolean)
+      .map((acc) => ({
+        id: acc.id,
+        memberCodes: acc.memberCodes,
+        fullName: acc.fullName,
+        roleSummary: acc.roleSummary,
+        orgScope: acc.orgScope,
+        isCadre: acc.isCadre,
+        username: acc.username,
+        passwordHash: acc.passwordHash,
+        defaultUsername: acc.defaultUsername,
+        defaultPasswordHash: acc.defaultPasswordHash,
+        status: acc.status,
+        source: acc.source,
+        updatedAt: acc.updatedAt,
+        lastRecoveredAt: acc.lastRecoveredAt
+      }));
+    localStorage.setItem(USER_AUTH_INDEX_KEY, JSON.stringify(indexList));
+  } catch (e) {}
+}
+
+function readUserAuthIndexFromLocalStorage() {
+  const raw = readJsonLocalStorageSafe(USER_AUTH_INDEX_KEY, null);
+  if (!Array.isArray(raw)) return [];
+  return raw.map(normalizeUserAccountRecord).filter(Boolean);
+}
+
+function mergeUserAuthIndexIntoAdminAccounts({ persist = true } = {}) {
+  if (isUserPortalMode() || !Array.isArray(userAccountsMemoryCache)) return false;
+  const idxList = readUserAuthIndexFromLocalStorage();
+  if (!idxList.length) return false;
+
+  const idxById = new Map(idxList.map((a) => [a.id, a]));
+  let changed = false;
+
+  userAccountsMemoryCache = userAccountsMemoryCache.map((acc) => {
+    const remote = idxById.get(acc.id);
+    if (!remote) return acc;
+    const accTs = Date.parse(acc.updatedAt || '') || 0;
+    const remTs = Date.parse(remote.updatedAt || '') || 0;
+    if (remTs <= accTs) return acc;
+    if (remote.username === acc.username && remote.passwordHash === acc.passwordHash) return acc;
+    if (remote.passwordHash && remote.passwordHash !== acc.passwordHash) {
+      oneTimeVisibleUserPasswords.delete(acc.id);
+    }
+    changed = true;
+    return {
+      ...acc,
+      username: remote.username || acc.username,
+      passwordHash: remote.passwordHash || acc.passwordHash,
+      updatedAt: remote.updatedAt || acc.updatedAt
+    };
+  });
+
+  if (changed && persist && window.KP9_VAULT?.isUnlocked()) {
+    enqueueVaultPersist();
+  }
+  return changed;
+}
 
 function stripVietnameseDiacriticsForUsername(str) {
   return String(str || '')
@@ -13304,10 +13560,26 @@ function readUserAccountsList() {
   }
   const rawStr = localStorage.getItem(USER_ACCOUNTS_STORAGE_KEY);
   if (rawStr && window.KP9_VAULT?.isEncryptedPayload(rawStr)) {
+    if (isUserPortalMode()) {
+      const idxAccounts = readUserAuthIndexFromLocalStorage();
+      if (idxAccounts.length > 0) {
+        userAccountsMemoryCache = idxAccounts;
+        return idxAccounts;
+      }
+    }
     return [];
   }
   const raw = readJsonLocalStorageSafe(USER_ACCOUNTS_STORAGE_KEY, null);
-  if (!Array.isArray(raw)) return [];
+  if (!Array.isArray(raw)) {
+    if (isUserPortalMode()) {
+      const idxAccounts = readUserAuthIndexFromLocalStorage();
+      if (idxAccounts.length > 0) {
+        userAccountsMemoryCache = idxAccounts;
+        return idxAccounts;
+      }
+    }
+    return [];
+  }
   const hadPlain = raw.some((item) => item && (item.password || item.defaultPassword));
   const normalized = raw.map(normalizeUserAccountRecord).filter(Boolean);
   userAccountsMemoryCache = normalized;
@@ -13329,6 +13601,8 @@ function saveUserAccountsList(list) {
     }
     return;
   }
+
+  syncUserAuthIndexToLocalStorage(sanitized);
 
   if (isSensitiveStorageLocked() && !window.KP9_VAULT?.isUnlocked()) {
     return;
@@ -13374,9 +13648,32 @@ function ensureUserAccountsInitialized() {
     return [];
   }
   const rawStr = localStorage.getItem(USER_ACCOUNTS_STORAGE_KEY);
-  if (rawStr === null) {
+  const idxRawStr = localStorage.getItem(USER_AUTH_INDEX_KEY);
+  if (rawStr === null && idxRawStr === null) {
     const testAcc = createDefaultSystemTestUserAccount();
-    const initial = [testAcc];
+    const initial = isUserPortalMode()
+      ? [
+          testAcc,
+          {
+            id: 'uacc-default-kp9-standard',
+            personKey: '',
+            cccd: '',
+            memberCodes: 'USER-KP9',
+            fullName: 'Đoàn viên – Hội viên Khu phố 9',
+            roleSummary: 'Tài khoản chuẩn cổng USER KP9',
+            orgScope: 'MANUAL',
+            isCadre: false,
+            username: KP9_CONFIG.defaultUsername,
+            passwordHash: KP9_CONFIG.defaultPasswordHash,
+            defaultUsername: KP9_CONFIG.defaultUsername,
+            defaultPasswordHash: KP9_CONFIG.defaultPasswordHash,
+            status: 'ACTIVE',
+            source: 'SYSTEM_TEST',
+            updatedAt: new Date().toISOString(),
+            lastRecoveredAt: ''
+          }
+        ]
+      : [testAcc];
     saveUserAccountsList(initial);
     oneTimeVisibleUserPasswords.set(testAcc.id, 'Kp9@2026');
     if (!isUserPortalMode() && (doanMembers.length > 0 || hoiMembers.length > 0)) {
@@ -13534,6 +13831,12 @@ function copyUserAccountCreds(accountId) {
 
 function renderUserAccountsView() {
   if (isUserPortalMode()) return;
+  if (!window.KP9_SERVER_MODE && Array.isArray(userAccountsMemoryCache)) {
+    mergeUserAuthIndexIntoAdminAccounts({ persist: true });
+    if (!localStorage.getItem(USER_AUTH_INDEX_KEY) && window.KP9_VAULT?.isUnlocked()) {
+      syncUserAuthIndexToLocalStorage(userAccountsMemoryCache);
+    }
+  }
   const accounts = ensureUserAccountsInitialized();
   const navBadge = document.getElementById('nav-count-accounts');
   if (navBadge) navBadge.textContent = accounts.length;
@@ -13763,7 +14066,7 @@ function closeUserAccountModal() {
   document.getElementById('user-account-modal')?.classList.remove('open');
 }
 
-function handleUserAccountSubmit(event) {
+async function handleUserAccountSubmit(event) {
   event.preventDefault();
   if (isUserPortalMode()) return;
 
@@ -13812,23 +14115,43 @@ function handleUserAccountSubmit(event) {
   if (id) {
     const idx = accounts.findIndex(a => a.id === id);
     if (idx === -1) return;
-    const nextHash = password ? hashAuthPassword(password) : accounts[idx].passwordHash;
-    accounts[idx] = {
-      ...accounts[idx],
-      fullName,
-      roleSummary,
-      memberCodes,
-      username,
-      passwordHash: nextHash,
-      status,
-      isCadre,
-      updatedAt: nowIso
-    };
-    if (password) {
-      oneTimeVisibleUserPasswords.set(id, password);
-      pendingServerRawPasswords.set(id, password);
+    if (window.KP9_SERVER_MODE && window.KP9_API?.updateAdminUserAccount) {
+      const srvRes = await window.KP9_API.updateAdminUserAccount(id, {
+        fullName,
+        roleSummary,
+        memberCodes,
+        username,
+        ...(password ? { password } : {}),
+        status,
+        isCadre
+      });
+      if (!handleServerWriteResult(srvRes, 'cập nhật tài khoản USER')) return;
+      if (srvRes.account) {
+        accounts[idx] = normalizeUserAccountRecord(srvRes.account);
+        userAccountsMemoryCache = accounts;
+      }
+      if (password) {
+        oneTimeVisibleUserPasswords.set(id, password);
+      }
+    } else {
+      const nextHash = password ? hashAuthPassword(password) : accounts[idx].passwordHash;
+      accounts[idx] = {
+        ...accounts[idx],
+        fullName,
+        roleSummary,
+        memberCodes,
+        username,
+        passwordHash: nextHash,
+        status,
+        isCadre,
+        updatedAt: nowIso
+      };
+      if (password) {
+        oneTimeVisibleUserPasswords.set(id, password);
+        pendingServerRawPasswords.set(id, password);
+      }
+      saveUserAccountsList(accounts);
     }
-    saveUserAccountsList(accounts);
     appendSecurityAuditLog('UPDATE_USER_ACCOUNT', `Cập nhật tài khoản USER "${username}" (${fullName})`);
     showToast(
       password
@@ -13840,8 +14163,7 @@ function handleUserAccountSubmit(event) {
     const roster = buildUnifiedRosterPeopleList();
     const matchedPerson = personKey ? roster.find(p => p.personKey === personKey) : null;
     const newId = `uacc-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
-    const pwHash = hashAuthPassword(password);
-    accounts.push({
+    const newPayload = {
       id: newId,
       personKey: matchedPerson ? matchedPerson.personKey : personKey,
       cccd: matchedPerson ? matchedPerson.cccd : cccd,
@@ -13851,17 +14173,32 @@ function handleUserAccountSubmit(event) {
       orgScope: matchedPerson ? matchedPerson.orgScope : 'MANUAL',
       isCadre,
       username,
-      passwordHash: pwHash,
-      defaultUsername: username,
-      defaultPasswordHash: pwHash,
+      password,
       status,
-      source: matchedPerson ? 'AUTO_ROSTER' : 'MANUAL',
-      updatedAt: nowIso,
-      lastRecoveredAt: ''
-    });
-    oneTimeVisibleUserPasswords.set(newId, password);
-    pendingServerRawPasswords.set(newId, password);
-    saveUserAccountsList(accounts);
+      source: matchedPerson ? 'AUTO_ROSTER' : 'MANUAL'
+    };
+    if (window.KP9_SERVER_MODE && window.KP9_API?.createAdminUserAccount) {
+      const srvRes = await window.KP9_API.createAdminUserAccount(newPayload);
+      if (!handleServerWriteResult(srvRes, 'tạo tài khoản USER')) return;
+      if (srvRes.account) {
+        accounts.push(normalizeUserAccountRecord(srvRes.account));
+        userAccountsMemoryCache = accounts;
+      }
+      oneTimeVisibleUserPasswords.set(srvRes.account?.id || newId, srvRes.oneTimePassword || password);
+    } else {
+      const pwHash = hashAuthPassword(password);
+      accounts.push({
+        ...newPayload,
+        passwordHash: pwHash,
+        defaultUsername: username,
+        defaultPasswordHash: pwHash,
+        updatedAt: nowIso,
+        lastRecoveredAt: ''
+      });
+      oneTimeVisibleUserPasswords.set(newId, password);
+      pendingServerRawPasswords.set(newId, password);
+      saveUserAccountsList(accounts);
+    }
     appendSecurityAuditLog('CREATE_USER_ACCOUNT', `Tạo mới tài khoản USER "${username}" (${fullName})`);
     showToast(`Đã tạo tài khoản USER "${username}"! (Mật khẩu hiển thị 1 lần trên bảng để bạn sao chép).`, 'success');
   }
@@ -13870,7 +14207,7 @@ function handleUserAccountSubmit(event) {
   renderUserAccountsView();
 }
 
-function deleteUserAccount(accountId) {
+async function deleteUserAccount(accountId) {
   if (isUserPortalMode()) return;
   const accounts = ensureUserAccountsInitialized();
   const target = accounts.find(a => a.id === accountId);
@@ -13883,8 +14220,15 @@ function deleteUserAccount(accountId) {
     return;
   }
 
-  const next = accounts.filter(a => a.id !== accountId);
-  saveUserAccountsList(next);
+  if (window.KP9_SERVER_MODE && window.KP9_API?.deleteAdminUserAccount) {
+    const srvRes = await window.KP9_API.deleteAdminUserAccount(accountId);
+    if (!handleServerWriteResult(srvRes, 'xóa tài khoản USER')) return;
+    userAccountsMemoryCache = accounts.filter(a => a.id !== accountId);
+  } else {
+    const next = accounts.filter(a => a.id !== accountId);
+    saveUserAccountsList(next);
+  }
+  oneTimeVisibleUserPasswords.delete(accountId);
   appendSecurityAuditLog('DELETE_USER_ACCOUNT', `Xóa tài khoản USER "${target.username}" (${target.fullName})`);
   renderUserAccountsView();
   showToast(`Đã xóa tài khoản "${target.username}".`, 'warning');
@@ -14057,6 +14401,8 @@ async function handleUserAccountRecoverSubmit(event) {
     saveUserAccountsList(accounts);
   }
 
+  resetLoginGuard(USER_LOGIN_GUARD_KEY);
+
   const modeLabel = mode === 'username' ? 'Username' : mode === 'password' ? 'Mật khẩu' : 'cả Username & Mật khẩu';
   appendSecurityAuditLog(
     'RECOVER_USER_ACCOUNT',
@@ -14100,11 +14446,20 @@ function initUserAccountsModals() {
     userAccountsLiveSyncBound = true;
     window.addEventListener('focus', () => {
       if (document.getElementById('view-accounts')?.classList.contains('active')) {
-        refreshAdminUserAccountsFromServer();
+        if (window.KP9_SERVER_MODE) {
+          refreshAdminUserAccountsFromServer();
+        } else if (mergeUserAuthIndexIntoAdminAccounts({ persist: true })) {
+          renderUserAccountsView();
+        }
       }
     });
     window.addEventListener('storage', (e) => {
-      if (e.key === USER_ACCOUNTS_STORAGE_KEY && !window.KP9_SERVER_MODE && !isSensitiveStorageLocked()) {
+      if (window.KP9_SERVER_MODE) return;
+      if (e.key === USER_AUTH_INDEX_KEY) {
+        if (mergeUserAuthIndexIntoAdminAccounts({ persist: true })) {
+          renderUserAccountsView();
+        }
+      } else if (e.key === USER_ACCOUNTS_STORAGE_KEY && !isSensitiveStorageLocked()) {
         userAccountsMemoryCache = null;
         renderUserAccountsView();
       }

@@ -110,7 +110,8 @@ router.put('/social-posts', (req, res) => {
     return {
       ...post,
       authorAccountId: prev?.authorAccountId || currentUser.id,
-      author: prev?.author || (currentUser.fullName || currentUser.username)
+      authorUsername: prev?.authorUsername || currentUser.username,
+      authorName: prev?.authorName || (currentUser.fullName || currentUser.username)
     };
   });
 
@@ -124,6 +125,42 @@ router.put('/social-posts', (req, res) => {
   });
 
   res.json({ ok: true, posts: sanitizedPosts });
+});
+
+router.get('/media/:category/:id', (req, res) => {
+  const category = String(req.params.category || '').trim();
+  const id = String(req.params.id || '').trim();
+  const row = db.prepare('SELECT file_name, mime_type, size, data_blob FROM media_files WHERE category = ? AND id = ?').get(category, id);
+  if (!row || !row.data_blob) {
+    return res.status(404).json({ ok: false, error: 'Không tìm thấy tệp media.' });
+  }
+
+  const buf = Buffer.from(row.data_blob);
+  const total = buf.length;
+  const safeMime = row.mime_type || 'application/octet-stream';
+  const encodedName = encodeURIComponent(row.file_name || 'file');
+
+  res.setHeader('Content-Type', safeMime);
+  res.setHeader('X-File-Name', encodedName);
+  res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodedName}`);
+  res.setHeader('Accept-Ranges', 'bytes');
+  res.setHeader('Cache-Control', 'private, max-age=300');
+
+  const range = req.headers.range;
+  if (range && range.startsWith('bytes=')) {
+    const [startStr, endStr] = range.replace('bytes=', '').split('-');
+    const start = Math.max(0, parseInt(startStr, 10) || 0);
+    const end = endStr ? Math.min(total - 1, parseInt(endStr, 10)) : total - 1;
+    if (start <= end && start < total) {
+      res.status(206);
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${total}`);
+      res.setHeader('Content-Length', String(end - start + 1));
+      return res.send(buf.subarray(start, end + 1));
+    }
+  }
+
+  res.setHeader('Content-Length', String(total));
+  return res.send(buf);
 });
 
 module.exports = router;

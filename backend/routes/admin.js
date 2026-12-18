@@ -20,6 +20,15 @@ const { noStoreHeaders, requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
+const ALLOWED_MEDIA_CATEGORIES = new Set([
+  'avatars',
+  'songs',
+  'ward_docs',
+  'calendar_images',
+  'calendar_trailers',
+  'social_media'
+]);
+
 const ALLOWED_COLLECTION_KEYS = new Set([
   'ward_docs',
   'calendar_events',
@@ -449,6 +458,49 @@ router.put('/collections/:key', (req, res) => {
 router.get('/audit-logs', (req, res) => {
   const rows = db.prepare('SELECT * FROM audit_logs ORDER BY id DESC LIMIT 200').all();
   res.json({ ok: true, logs: rows });
+});
+
+router.post('/media/:category/:id', express.raw({ type: '*/*', limit: '60mb' }), (req, res) => {
+  const category = String(req.params.category || '').trim();
+  const id = String(req.params.id || '').trim();
+  if (!ALLOWED_MEDIA_CATEGORIES.has(category) || !id) {
+    return res.status(400).json({ ok: false, error: 'Danh mục hoặc mã tệp media không hợp lệ.' });
+  }
+  const buf = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+  if (buf.length === 0) {
+    return res.status(400).json({ ok: false, error: 'Nội dung tệp tải lên rỗng.' });
+  }
+
+  let fileName = 'file';
+  try {
+    fileName = decodeURIComponent(String(req.headers['x-file-name'] || 'file'));
+  } catch (e) {
+    fileName = String(req.headers['x-file-name'] || 'file');
+  }
+  const mimeType = String(req.headers['x-mime-type'] || 'application/octet-stream').slice(0, 120);
+
+  db.prepare(`
+    INSERT INTO media_files (category, id, file_name, mime_type, size, data_blob, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(category, id) DO UPDATE SET
+      file_name = excluded.file_name,
+      mime_type = excluded.mime_type,
+      size = excluded.size,
+      data_blob = excluded.data_blob,
+      updated_at = excluded.updated_at
+  `).run(category, id, fileName, mimeType, buf.length, buf, new Date().toISOString());
+
+  res.json({ ok: true, category, id, size: buf.length });
+});
+
+router.delete('/media/:category/:id', (req, res) => {
+  const category = String(req.params.category || '').trim();
+  const id = String(req.params.id || '').trim();
+  if (!ALLOWED_MEDIA_CATEGORIES.has(category) || !id) {
+    return res.status(400).json({ ok: false, error: 'Danh mục hoặc mã tệp media không hợp lệ.' });
+  }
+  db.prepare('DELETE FROM media_files WHERE category = ? AND id = ?').run(category, id);
+  res.json({ ok: true });
 });
 
 module.exports = router;
