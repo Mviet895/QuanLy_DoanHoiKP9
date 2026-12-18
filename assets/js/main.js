@@ -11143,12 +11143,18 @@ async function confirmImportBackupJson() {
       ? await migrateInlineAvatarsInList(JSON.parse(JSON.stringify(ls.QLDV_HOI_MEMBERS_V4)))
       : JSON.parse(JSON.stringify(INITIAL_HOI_MEMBERS));
 
-    doanMembers = restoredDoan;
-    hoiMembers = restoredHoi;
+    doanMembers = restoredDoan.map(normalizeLoadedDoanMember);
+    hoiMembers = restoredHoi.map(normalizeLoadedHoiMember);
+    syncAllDoanIntoHoi();
+    autoSyncMemberCodes('doan');
+    autoSyncMemberCodes('hoi');
     if (Array.isArray(ls.QLDV_USER_ACCOUNTS_V1)) {
       saveUserAccountsList(ls.QLDV_USER_ACCOUNTS_V1);
     }
     saveDataToStorage();
+    if (typeof window !== 'undefined' && window.KP9_VAULT && window.KP9_VAULT.isUnlocked()) {
+      await enqueueVaultPersist();
+    }
 
     if (Array.isArray(ls.QLDV_SONGS_V1)) {
       localStorage.setItem(KP_SONGS_STORAGE_KEY, JSON.stringify(ls.QLDV_SONGS_V1));
@@ -11199,10 +11205,10 @@ async function confirmImportBackupJson() {
       }
     });
 
-    // 3. Nạp lại toàn bộ trạng thái và giao diện (giữ nguyên thông tin xác thực quản trị)
+    // 3. Nạp lại danh sách bài hát và giao diện (tránh gọi loadDataFromStorage() khi vault đang mở vì sẽ ghi đè dữ liệu mã hóa)
     ensureDefaultWardDocsSeeded();
     ensureDefaultCalendarEventsSeeded();
-    loadDataFromStorage();
+    loadSongsFromStorage();
     await restorePersistedMemberAvatars();
     await restorePersistedSongAudios();
     resetMemberFilters('doan');
