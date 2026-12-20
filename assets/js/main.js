@@ -2163,14 +2163,40 @@ function refreshKp9LoginCredHint() {
     const sess = getUnifiedSession();
     userLabel.textContent = sess?.username || cred.username;
   }
+  const credInfoEl = document.querySelector('#login-screen .default-cred-info');
+  if (credInfoEl) {
+    const pwHint = cred.isUnitCustom
+      ? '<em>Mật khẩu đã thay đổi theo cấu hình ADMIN</em>'
+      : 'Mật khẩu mặc định: <code>Kp9@123</code>';
+    credInfoEl.innerHTML = `Tài khoản: <code>${escapeHtml(cred.username)}</code> • ${pwHint}`;
+  }
 }
 
 function initAuthEvents() {
   const loginForm = document.getElementById('login-form');
   const btnTogglePw = document.getElementById('btn-toggle-pw');
+  const btnAutoFill = document.getElementById('btn-auto-fill');
   const btnLogout = document.getElementById('btn-logout');
 
   refreshKp9LoginCredHint();
+
+  if (btnAutoFill && !isUserPortalMode()) {
+    btnAutoFill.addEventListener('click', () => {
+      const cred = getActiveAuthCredentials();
+      const userInput = document.getElementById('login-username');
+      const pwInput = document.getElementById('login-password');
+      if (userInput) userInput.value = cred.username || KP9_CONFIG.defaultUsername;
+      if (pwInput) {
+        pwInput.value = cred.isUnitCustom ? '' : 'Kp9@123';
+      }
+      if (cred.isUnitCustom) {
+        showToast(`Đã điền tên đăng nhập ${cred.username}. Vui lòng nhập mật khẩu mới đã đổi!`, 'info');
+        pwInput?.focus();
+      } else {
+        showToast('Đã điền nhanh tài khoản & mật khẩu ADMIN mặc định.', 'info');
+      }
+    });
+  }
 
   if (btnTogglePw) {
     btnTogglePw.addEventListener('click', () => {
